@@ -45,11 +45,80 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(os.path.join(BASE_DIR, "static", "images"), exist_ok=True)
 
 
+
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+USE_PG = DATABASE_URL.startswith(("postgres://", "postgresql://"))
+
+if USE_PG:
+    import psycopg
+    from psycopg.rows import dict_row
+
+class _CursorWrapper:
+    def __init__(self, cur, is_pg):
+        self._cur = cur
+        self._is_pg = is_pg
+        self.lastrowid = None
+
+    def execute(self, sql, params=()):
+        if self._is_pg:
+            sql_pg = sql.replace("?", "%s")
+            sql_pg = re.sub(r"\bINSERT\s+OR\s+IGNORE\b", "INSERT", sql_pg, flags=re.I)
+            if sql_pg.lstrip().upper().startswith("INSERT") and "RETURNING" not in sql_pg.upper():
+                sql_pg = sql_pg.rstrip().rstrip(";") + " RETURNING id"
+                self._cur.execute(sql_pg, params)
+                row = self._cur.fetchone()
+                self.lastrowid = row["id"] if row else None
+            else:
+                self._cur.execute(sql_pg, params)
+        else:
+            self._cur.execute(sql, params)
+            self.lastrowid = getattr(self._cur, "lastrowid", None)
+        return self
+
+    def executemany(self, sql, seq_of_params):
+        if self._is_pg:
+            sql_pg = sql.replace("?", "%s")
+            self._cur.executemany(sql_pg, seq_of_params)
+        else:
+            self._cur.executemany(sql, seq_of_params)
+        return self
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+class _ConnWrapper:
+    def __init__(self, conn, is_pg):
+        self._conn = conn
+        self._is_pg = is_pg
+
+    def execute(self, sql, params=()):
+        cur = self.cursor()
+        return cur.execute(sql, params)
+
+    def cursor(self):
+        return _CursorWrapper(self._conn.cursor(), self._is_pg)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
 def get_db():
+    if USE_PG:
+        conn = psycopg.connect(DATABASE_URL, row_factory=dict_row)
+        return _ConnWrapper(conn, True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    return _ConnWrapper(conn, False)
+
 
 
 def allowed_file(filename):
@@ -60,41 +129,74 @@ def init_db():
     conn = get_db()
     cur = conn.cursor()
 
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS products (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            category TEXT NOT NULL,
-            price REAL NOT NULL CHECK(price >= 0),
-            stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0),
-            sold_count INTEGER NOT NULL DEFAULT 0 CHECK(sold_count >= 0),
-            description TEXT DEFAULT '',
-            image_url TEXT DEFAULT '',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    if USE_PG:
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS products (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                price DOUBLE PRECISION NOT NULL CHECK(price >= 0),
+                stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0),
+                sold_count INTEGER NOT NULL DEFAULT 0 CHECK(sold_count >= 0),
+                description TEXT DEFAULT '',
+                image_url TEXT DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS purchases (
+                id SERIAL PRIMARY KEY,
+                customer_name TEXT NOT NULL,
+                customer_phone TEXT NOT NULL,
+                customer_email TEXT DEFAULT '',
+                delivery_address TEXT NOT NULL,
+                product_id INTEGER NOT NULL REFERENCES products(id),
+                product_name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                quantity INTEGER NOT NULL CHECK(quantity > 0),
+                unit_price DOUBLE PRECISION NOT NULL CHECK(unit_price >= 0),
+                total_price DOUBLE PRECISION NOT NULL CHECK(total_price >= 0),
+                payment_method TEXT DEFAULT '',
+                payment_status TEXT DEFAULT 'PENDING_PAYMENT',
+                purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+    else:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS products (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                price REAL NOT NULL CHECK(price >= 0),
+                stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0),
+                sold_count INTEGER NOT NULL DEFAULT 0 CHECK(sold_count >= 0),
+                description TEXT DEFAULT '',
+                image_url TEXT DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
         )
-        """
-    )
 
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS purchases (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            customer_name TEXT NOT NULL,
-            customer_phone TEXT NOT NULL,
-            customer_email TEXT DEFAULT '',
-            delivery_address TEXT NOT NULL,
-            product_id INTEGER NOT NULL,
-            product_name TEXT NOT NULL,
-            category TEXT NOT NULL,
-            quantity INTEGER NOT NULL CHECK(quantity > 0),
-            unit_price REAL NOT NULL CHECK(unit_price >= 0),
-            total_price REAL NOT NULL CHECK(total_price >= 0),
-            purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (product_id) REFERENCES products(id)
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS purchases (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                customer_name TEXT NOT NULL,
+                customer_phone TEXT NOT NULL,
+                customer_email TEXT DEFAULT '',
+                delivery_address TEXT NOT NULL,
+                product_id INTEGER NOT NULL,
+                product_name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                quantity INTEGER NOT NULL CHECK(quantity > 0),
+                unit_price REAL NOT NULL CHECK(unit_price >= 0),
+                total_price REAL NOT NULL CHECK(total_price >= 0),
+                purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (product_id) REFERENCES products(id)
+            )
+            """
         )
-        """
-    )
 
     # Seed sample products only when table is empty
     count = cur.execute("SELECT COUNT(*) FROM products").fetchone()[0]
@@ -307,7 +409,7 @@ def create_purchase():
     conn = get_db()
     cur = conn.cursor()
     try:
-        cur.execute("BEGIN IMMEDIATE")
+        cur.execute("BEGIN")
         created_orders = []
 
         for item in items:
