@@ -53,8 +53,8 @@ body {
   border-radius: 50%;
   border: 2.5px solid var(--gold);
   box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);
-  background: #ffffff;
-}
+  background: #0b0f17;
+  transform: scale(1.18);`r`n}
 .brand h1 {
   margin: 0;
   font-size: 1.3rem;
