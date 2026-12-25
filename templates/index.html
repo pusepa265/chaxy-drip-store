@@ -52,6 +52,20 @@
   }
 </style>
 
+
+<style id="chaxy-close-btn-fix">
+  [class*="cart"] button[aria-label*="close" i],
+  [class*="drawer"] button[aria-label*="close" i],
+  aside button:first-of-type,
+  #cartDrawer button:first-of-type,
+  #cart-drawer button:first-of-type {
+    width: auto !important;
+    min-width: 36px !important;
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+  }
+</style>
+
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
@@ -312,7 +326,7 @@
       <p style="margin:0 0 12px;color:#94a3b8;font-size:14px;">Customer: ${esc(data.name)} (${esc(data.phone)})</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
         <button type="button" id="pickAirtel" style="padding:10px;border-radius:8px;border:1px solid ${provider==="Airtel Money"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;">Airtel Money</button>
-        <button type="button" id="pickTigo" style="padding:10px;border-radius:8px;border:1px solid ${provider==="Tigo Pesa"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;">Tigo Pesa</button>
+        <button type="button" id="pickTigo" style="padding:10px;border-radius:8px;border:1px solid ${provider==="TNM Mpamba"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;">TNM Mpamba</button>
       </div>
       <label style="display:block;color:#94a3b8;font-size:13px;margin-bottom:4px;">Phone number where the money is</label>
       <input id="walletPhoneInput" type="tel" value="${esc(data.walletPhone || data.phone)}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #26334d;background:#162033;color:#f8fafc;margin-bottom:10px;" />
@@ -323,7 +337,7 @@
       </div>
     `;
     el("pickAirtel").onclick = () => { provider = "Airtel Money"; drawSelector(data); };
-    el("pickTigo").onclick = () => { provider = "Tigo Pesa"; drawSelector(data); };
+    el("pickTigo").onclick = () => { provider = "TNM Mpamba"; drawSelector(data); };
     el("pmCancel").onclick = closeModal;
     el("pmSendPin").onclick = () => {
       const wp = val("walletPhoneInput");
@@ -378,6 +392,59 @@
     drawSelector(data);
     modal.style.display = "flex";
   };
+})();
+</script>
+
+
+<script id="chaxy-payment-override">
+(function () {
+  function openPaymentPopup() {
+    var form = document.getElementById("checkoutForm");
+    var nameEl = document.getElementById("fullName");
+    var phoneEl = document.getElementById("phoneNumber");
+    var addrEl = document.getElementById("deliveryAddress");
+
+    var name = nameEl ? nameEl.value.trim() : "";
+    var phone = phoneEl ? phoneEl.value.trim() : "";
+    var addr = addrEl ? addrEl.value.trim() : "";
+
+    if (!name || !phone || !addr) {
+      if (form && typeof form.reportValidity === "function") form.reportValidity();
+      return;
+    }
+
+    // Clear any stale inline error text like "Select Airtel Money or TNM Mpamba."
+    if (form) {
+      form.querySelectorAll('[id*="err" i], [class*="err" i], .error, .text-danger').forEach(function (node) {
+        if (/airtel|mpamba|payment/i.test(node.textContent || "")) {
+          node.textContent = "";
+        }
+      });
+    }
+
+    if (typeof window.renderPaymentStep === "function") {
+      window.renderPaymentStep();
+      var modal = document.getElementById("paymentModal");
+      if (modal) modal.style.display = "flex";
+    }
+  }
+
+  document.addEventListener("submit", function (e) {
+    if (e.target && e.target.id === "checkoutForm") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openPaymentPopup();
+    }
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest('#checkoutForm button[type="submit"]');
+    if (btn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openPaymentPopup();
+    }
+  }, true);
 })();
 </script>
 
