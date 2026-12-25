@@ -18,7 +18,7 @@
 
     <nav class="nav-tabs">
       <button class="tab-btn active" data-view="customer">Customer Store</button>
-      <button class="tab-btn" data-view="admin">Admin Portal</button>
+      {% if is_admin %}<button class="tab-btn" id="adminTabBtn" data-view="admin">Admin Portal</button>{% endif %}
       <button class="cart-btn" id="openCartBtn">Cart (<span id="cartCount">0</span>)</button>
     </nav>
   </header>

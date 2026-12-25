@@ -171,6 +171,7 @@ async function syncAdminView() {
   const res = await fetch("/api/admin/status");
   const st = await res.json();
   isAdmin = Boolean(st.is_admin);
+  const adminTab = document.getElementById("adminTabBtn"); if (adminTab) adminTab.classList.toggle("hidden", !isAdmin);
   document.getElementById("adminLoginBox").classList.toggle("hidden", isAdmin);
   document.getElementById("adminDashboard").classList.toggle("hidden", !isAdmin);
   if (isAdmin) {
