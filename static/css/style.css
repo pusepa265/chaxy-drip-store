@@ -47,14 +47,13 @@ body {
 
 .brand { display: flex; align-items: center; gap: 0.9rem; }
 .logo-img {
-  width: 58px;
-  height: 58px;
+  width: 80px;
+  height: 80px;
   object-fit: cover;
   border-radius: 50%;
   border: 2.5px solid var(--gold);
   box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);
   background: #0b0f17;
-  transform: scale(1.18);
 }
 .brand h1 {
   margin: 0;
