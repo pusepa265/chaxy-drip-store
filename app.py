@@ -111,6 +111,16 @@ class _ConnWrapper:
     def close(self):
         self._conn.close()
 
+
+def _first_val(row):
+    if row is None:
+        return 0
+    if isinstance(row, dict):
+        return next(iter(row.values()))
+    if hasattr(row, "keys"):
+        return row[next(iter(row.keys()))]
+    return row[0]
+
 def get_db():
     if USE_PG:
         conn = psycopg.connect(DATABASE_URL, row_factory=dict_row)
@@ -200,7 +210,7 @@ def init_db():
         )
 
     # Seed sample products only when table is empty
-    count = cur.execute("SELECT COUNT(*) FROM products")(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
+    count = cur.execute("SELECT COUNT(*) FROM products")fetchone_val()
     if count == 0 and os.getenv("SEED_SAMPLE_DATA", "0") == "1":
         logo_fallback = "/static/images/chaxy-logo.png"
         samples = [
@@ -487,14 +497,14 @@ def admin_summary():
     conn = get_db()
     total_revenue = conn.execute(
         "SELECT COALESCE(SUM(total_price), 0) FROM purchases"
-    )(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
+    )fetchone_val()
     total_units_sold = conn.execute(
         "SELECT COALESCE(SUM(quantity), 0) FROM purchases"
-    )(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
+    )fetchone_val()
     total_stock_units = conn.execute(
         "SELECT COALESCE(SUM(stock), 0) FROM products"
-    )(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
-    total_orders = conn.execute("SELECT COUNT(*) FROM purchases")(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
+    )fetchone_val()
+    total_orders = conn.execute("SELECT COUNT(*) FROM purchases")fetchone_val()
 
     category_breakdown = [
         dict(r)
