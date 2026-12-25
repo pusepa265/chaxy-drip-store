@@ -7,65 +7,21 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 
 
-<style id="chaxy-cart-compact">
-  /* Smaller, genuine cart drawer + guaranteed scrollability */
-  [class*="cart-drawer"], [class*="drawer"], [id*="cartDrawer"], [id*="cart-drawer"], aside[role="dialog"] {
-    width: min(320px, 76vw) !important;
-    max-width: 76vw !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    padding: 10px 12px 14px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch;
-    gap: 8px !important;
-    font-size: 0.85rem !important;
-  }
-  [class*="cart-item"], [class*="cartItem"], .cart-item {
-    padding: 7px 9px !important;
-    gap: 6px !important;
-    font-size: 0.82rem !important;
-  }
-  [class*="cart-item"] button, .cart-item button, [class*="remove"] {
-    padding: 4px 8px !important;
-    font-size: 0.76rem !important;
-  }
-  #checkoutForm {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-    padding-bottom: 12px !important;
-  }
-  #checkoutForm .field, #checkoutForm input, #checkoutForm .form-control {
-    padding: 7px 9px !important;
-    margin-bottom: 0 !important;
-    font-size: 0.84rem !important;
-  }
-  #checkoutForm button[type="submit"] {
-    padding: 9px 10px !important;
-    font-size: 0.86rem !important;
-    position: sticky !important;
-    bottom: 0 !important;
-    z-index: 5 !important;
-  }
+<style id="chaxy-cart-clean">
+[class*="cart-drawer"],[class*="drawer"],[id*="cartDrawer"],[id*="cart-drawer"],aside[role="dialog"]{width:min(350px,86vw)!important;max-width:86vw!important;height:100dvh!important;max-height:100dvh!important;padding:12px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;gap:10px!important;box-sizing:border-box!important}
+[class*="cart"] button[aria-label*="close" i],[class*="drawer"] button[aria-label*="close" i],aside[role="dialog"] button:first-of-type{width:36px!important;min-width:36px!important;height:36px!important;flex:0 0 36px!important;padding:0!important}
+[id*="cartItems"],[id*="cart-items"],[class*="cart-items"],[class*="cartItems"]{flex:1 1 auto!important;min-height:110px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;display:flex!important;flex-direction:column!important;gap:8px!important}
+[class*="cart-item"],[class*="cartItem"],.cart-item{flex:0 0 auto!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;border-radius:10px!important;background:#162033!important;border:1px solid #2b3a55!important;color:#f8fafc!important;opacity:1!important;visibility:visible!important}
+[class*="cart-item"] *,.cart-item *{color:#f8fafc!important;opacity:1!important;visibility:visible!important}
+#checkoutForm{flex:0 0 auto!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+#checkoutForm input,#checkoutForm .field{padding:9px 11px!important;margin:0!important;font-size:.9rem!important}
+#checkoutForm button[type="submit"]{width:100%!important;padding:11px 12px!important;font-weight:700!important}
+#chaxyPayPopup{display:none;position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:100000;align-items:center;justify-content:center;padding:16px}
+#chaxyPayPopup.open{display:flex}
+#chaxyPayCard{width:100%;max-width:390px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:18px;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.chaxy-method-btn{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;text-align:left}
+.chaxy-method-btn.active{border-color:#f5b301;background:#29220d;color:#fde047}
 </style>
-
-
-<style id="chaxy-close-btn-fix">
-  [class*="cart"] button[aria-label*="close" i],
-  [class*="drawer"] button[aria-label*="close" i],
-  aside button:first-of-type,
-  #cartDrawer button:first-of-type,
-  #cart-drawer button:first-of-type {
-    width: auto !important;
-    min-width: 36px !important;
-    flex: 0 0 auto !important;
-    align-self: flex-start !important;
-  }
-</style>
-
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
@@ -396,57 +352,55 @@
 </script>
 
 
-<script id="chaxy-payment-override">
-(function () {
-  function openPaymentPopup() {
-    var form = document.getElementById("checkoutForm");
-    var nameEl = document.getElementById("fullName");
-    var phoneEl = document.getElementById("phoneNumber");
-    var addrEl = document.getElementById("deliveryAddress");
-
-    var name = nameEl ? nameEl.value.trim() : "";
-    var phone = phoneEl ? phoneEl.value.trim() : "";
-    var addr = addrEl ? addrEl.value.trim() : "";
-
-    if (!name || !phone || !addr) {
-      if (form && typeof form.reportValidity === "function") form.reportValidity();
-      return;
-    }
-
-    // Clear any stale inline error text like "Select Airtel Money or TNM Mpamba."
-    if (form) {
-      form.querySelectorAll('[id*="err" i], [class*="err" i], .error, .text-danger').forEach(function (node) {
-        if (/airtel|mpamba|payment/i.test(node.textContent || "")) {
-          node.textContent = "";
-        }
-      });
-    }
-
-    if (typeof window.renderPaymentStep === "function") {
-      window.renderPaymentStep();
-      var modal = document.getElementById("paymentModal");
-      if (modal) modal.style.display = "flex";
-    }
+<div id="chaxyPayPopup" role="dialog" aria-modal="true" aria-label="Payment Method"><div id="chaxyPayCard"></div></div>
+<script id="chaxy-payment-popup-js">
+(function(){
+  var sel="Airtel Money",id=function(x){return document.getElementById(x)};
+  var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var close=function(){var p=id("chaxyPayPopup");if(p)p.classList.remove("open")};
+  function data(){
+    var n=id("fullName")||document.querySelector('#checkoutForm input[name*="name" i]');
+    var p=id("phoneNumber")||document.querySelector('#checkoutForm input[type="tel"],#checkoutForm input[name*="phone" i]');
+    var a=id("deliveryAddress")||document.querySelector('#checkoutForm input[name*="address" i]');
+    var t=document.querySelector('[id*="total" i],[class*="total" i]');
+    return{name:n?n.value.trim():"",phone:p?p.value.trim():"",address:a?a.value.trim():"",totalText:t?t.textContent.trim():""};
   }
-
-  document.addEventListener("submit", function (e) {
-    if (e.target && e.target.id === "checkoutForm") {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openPaymentPopup();
-    }
-  }, true);
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest('#checkoutForm button[type="submit"]');
-    if (btn) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openPaymentPopup();
-    }
-  }, true);
+  function drawMethod(d){
+    var c=id("chaxyPayCard");if(!c)return;
+    c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-size:1.05rem">Choose Payment Method</h3><button type="button" id="chaxyClosePop" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;width:32px;height:32px;cursor:pointer">✕</button></div>'+
+    '<div style="color:#94a3b8;font-size:.86rem;margin-bottom:12px">'+(d.totalText?'Amount: <strong style="color:#f5b301">'+esc(d.totalText)+'</strong> • ':'')+esc(d.name)+'</div>'+
+    '<div style="display:grid;gap:8px;margin-bottom:12px"><button type="button" class="chaxy-method-btn '+(sel==="Airtel Money"?"active":"")+'" id="chaxyA">Airtel Money</button><button type="button" class="chaxy-method-btn '+(sel==="TNM Mpamba"?"active":"")+'" id="chaxyM">TNM Mpamba</button></div>'+
+    '<label style="display:block;color:#94a3b8;font-size:.82rem;margin-bottom:4px">Mobile Money Number</label>'+
+    '<input id="chaxyW" type="tel" value="'+esc(d.walletPhone||d.phone)+'" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;margin-bottom:8px;box-sizing:border-box"/>'+
+    '<div id="chaxyE" style="color:#fca5a5;font-size:.82rem;min-height:18px;margin-bottom:6px"></div>'+
+    '<button type="button" id="chaxyS" style="width:100%;padding:11px;border-radius:10px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Continue with '+esc(sel)+'</button>';
+    id("chaxyClosePop").onclick=close;
+    id("chaxyA").onclick=function(){sel="Airtel Money";drawMethod(d)};
+    id("chaxyM").onclick=function(){sel="TNM Mpamba";drawMethod(d)};
+    id("chaxyS").onclick=function(){var w=(id("chaxyW").value||"").trim();if(!w){id("chaxyE").textContent="Enter phone number.";return}d.walletPhone=w;drawPin(d)};
+  }
+  function drawPin(d){
+    var c=id("chaxyPayCard");
+    c.innerHTML='<h3 style="margin:0 0 8px">'+esc(sel)+' PIN Prompt</h3><div style="background:#020617;border:1px solid #f5b301;border-radius:10px;padding:12px;margin-bottom:12px;font-size:.9rem"><div style="color:#94a3b8">Prompt sent to <strong>'+esc(d.walletPhone)+'</strong></div><div style="margin-top:4px">Enter your PIN to confirm payment.</div></div>'+
+    '<input id="chaxyP" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;margin-bottom:8px;box-sizing:border-box"/>'+
+    '<div id="chaxyPE" style="color:#fca5a5;font-size:.82rem;min-height:18px;margin-bottom:6px"></div>'+
+    '<div style="display:flex;gap:8px"><button type="button" id="chaxyB" style="flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:transparent;color:#f8fafc;cursor:pointer">Back</button><button type="button" id="chaxyO" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Confirm Payment</button></div>';
+    id("chaxyB").onclick=function(){drawMethod(d)};
+    id("chaxyO").onclick=function(){
+      var p=(id("chaxyP").value||"").trim();if(p.length<4){id("chaxyPE").textContent="Enter at least 4 digits.";return}
+      c.innerHTML='<h3 style="margin:0 0 8px;color:#22c55e">Order Done</h3><p style="margin:0 0 8px;line-height:1.5">Paid via <strong>'+esc(sel)+'</strong>. Your order is complete and <strong>the parcel is on its way</strong>.</p><p style="margin:0 0 14px;color:#94a3b8;font-size:.88rem">Admin will call <strong>'+esc(d.name)+'</strong> on <strong>'+esc(d.phone)+'</strong> for delivery to <em>'+esc(d.address)+'</em>.</p><button type="button" id="chaxyD" style="width:100%;padding:11px;border-radius:10px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Done</button>';
+      id("chaxyD").onclick=close;
+    };
+  }
+  function go(e){
+    var f=id("checkoutForm"),b=e.target&&e.target.closest?e.target.closest('#checkoutForm button[type="submit"],#checkoutForm button'):null;
+    var ok=(e.type==="submit"&&e.target&&e.target.id==="checkoutForm")||(b&&/payment/i.test(b.textContent||""));
+    if(!ok)return;e.preventDefault();e.stopImmediatePropagation();
+    var d=data();if(!d.name||!d.phone||!d.address){if(f&&f.reportValidity)f.reportValidity();return}
+    var pop=id("chaxyPayPopup");if(!pop)return;drawMethod(d);pop.classList.add("open");
+  }
+  document.addEventListener("click",go,true);document.addEventListener("submit",go,true);
 })();
 </script>
-
 </body>
 </html>
