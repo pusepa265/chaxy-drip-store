@@ -89,9 +89,15 @@
               </label>
               <label>Category
                 <select name="category" required>
-                  {% for cat in categories %}
-                    <option value="{{ cat }}">{{ cat }}</option>
-                  {% endfor %}
+  <option value="" disabled selected>Select category</option>
+  <option value="CAPS">CAPS</option>
+  <option value="CLOGS">CLOGS</option>
+  <option value="HOODIES">HOODIES</option>
+  <option value="PANTS">PANTS</option>
+  <option value="SANDALS">SANDALS</option>
+  <option value="SNEAKERS">SNEAKERS</option>
+  <option value="T-SHIRTS">T-SHIRTS</option>
+  <option value="UNDERWEARS">UNDERWEARS</option>
                 </select>
               </label>
               <div class="two-col">
