@@ -99,7 +99,7 @@ def init_db():
     # Seed sample products only when table is empty
     count = cur.execute("SELECT COUNT(*) FROM products").fetchone()[0]
     if count == 0:
-        logo_fallback = "/static/images/CHAXY%20LOGO.png"
+        logo_fallback = "/static/images/chaxy-logo.png"
         samples = [
             ("07 Patch Heavy Hoodie", "HOODIES", 45000, 12, "Boxy streetwear hoodie.", logo_fallback),
             ("Cargo Utility Pants", "PANTS", 38000, 10, "Relaxed fit multi-pocket pants.", logo_fallback),
@@ -136,9 +136,9 @@ def admin_required(fn):
 def index():
     logo_exists = os.path.exists(os.path.join(BASE_DIR, "static", "images", "chaxy-logo.png"))
     logo_url = (
-        "/static/images/CHAXY%20LOGO.png"
+        "/static/images/chaxy-logo.png"
         if logo_exists
-        else "/static/images/CHAXY%20LOGO.jpg"
+        else "/static/images/chaxy-logo.png"
     )
     return render_template(
         "index.html",
@@ -236,7 +236,7 @@ def create_product():
     if not name or category not in CATEGORIES or price < 0 or stock < 0:
         return jsonify({"error": "Invalid product fields or category."}), 400
 
-    image_url = "/static/images/CHAXY%20LOGO.png"
+    image_url = "/static/images/chaxy-logo.png"
     file = request.files.get("image")
     if file and file.filename:
         if not allowed_file(file.filename):
