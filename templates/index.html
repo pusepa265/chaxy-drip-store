@@ -6,7 +6,7 @@
   <title>CHAXY DRIP STORE</title>
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
-<body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}">
+<body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
     <div class="brand">
       <img src="{{ logo_url }}" alt="CHAXY DRIP STORE Logo" class="logo-img" />

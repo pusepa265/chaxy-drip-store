@@ -6,6 +6,17 @@ let cart = [];
 
 const fmt = (val) => `${CURRENCY} ${Number(val || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 
+// Initial view from /admin route
+const initialView = document.body.dataset.initialView || (window.location.pathname === "/admin" ? "admin" : "customer");
+if (initialView === "admin") {
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+  document.getElementById("customerView").classList.add("hidden");
+  document.getElementById("adminView").classList.remove("hidden");
+  if (typeof syncAdminView === "function") {
+    syncAdminView();
+  }
+}
+
 // Navigation tabs
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", async () => {
