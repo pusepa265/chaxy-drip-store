@@ -237,5 +237,102 @@
 })();
 </script>
 
+
+<div id="paymentModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div id="paymentModalBox" style="width:100%;max-width:420px;background:#111827;color:#f8fafc;border:1px solid #26334d;border-radius:12px;padding:18px;font-family:system-ui,sans-serif;"></div>
+</div>
+<script>
+(function () {
+  let provider = "Airtel Money";
+
+  function el(id) { return document.getElementById(id); }
+  function val(id) { const n = el(id); return n ? n.value.trim() : ""; }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function closeModal() {
+    const m = el("paymentModal");
+    if (m) m.style.display = "none";
+  }
+
+  function drawSelector(data) {
+    const box = el("paymentModalBox");
+    box.innerHTML = `
+      <h3 style="margin:0 0 6px;">Select Payment Method</h3>
+      <p style="margin:0 0 12px;color:#94a3b8;font-size:14px;">Customer: ${esc(data.name)} (${esc(data.phone)})</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button type="button" id="pickAirtel" style="padding:10px;border-radius:8px;border:1px solid ${provider==="Airtel Money"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;">Airtel Money</button>
+        <button type="button" id="pickTigo" style="padding:10px;border-radius:8px;border:1px solid ${provider==="Tigo Pesa"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;">Tigo Pesa</button>
+      </div>
+      <label style="display:block;color:#94a3b8;font-size:13px;margin-bottom:4px;">Phone number where the money is</label>
+      <input id="walletPhoneInput" type="tel" value="${esc(data.walletPhone || data.phone)}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #26334d;background:#162033;color:#f8fafc;margin-bottom:10px;" />
+      <div id="pmErr" style="color:#fca5a5;font-size:13px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="pmCancel" style="flex:1;padding:10px;border-radius:8px;border:1px solid #26334d;background:transparent;color:#f8fafc;cursor:pointer;">Cancel</button>
+        <button type="button" id="pmSendPin" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Confirm & Send PIN Prompt</button>
+      </div>
+    `;
+    el("pickAirtel").onclick = () => { provider = "Airtel Money"; drawSelector(data); };
+    el("pickTigo").onclick = () => { provider = "Tigo Pesa"; drawSelector(data); };
+    el("pmCancel").onclick = closeModal;
+    el("pmSendPin").onclick = () => {
+      const wp = val("walletPhoneInput");
+      if (!wp) { el("pmErr").textContent = "Enter the mobile money phone number."; return; }
+      data.walletPhone = wp;
+      drawPinPrompt(data);
+    };
+  }
+
+  function drawPinPrompt(data) {
+    const box = el("paymentModalBox");
+    box.innerHTML = `
+      <h3 style="margin:0 0 6px;">${esc(provider)} PIN Prompt</h3>
+      <div style="background:#050811;border:1px solid #f5b301;border-radius:8px;padding:12px;margin-bottom:12px;">
+        <div style="color:#94a3b8;font-size:13px;">Prompt sent to <strong>${esc(data.walletPhone)}</strong></div>
+        <div style="margin-top:6px;font-size:14px;">Enter your PIN to authorize payment for CHAXY Streetwear.</div>
+      </div>
+      <input id="ussdPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN" style="width:100%;padding:10px;border-radius:8px;border:1px solid #26334d;background:#162033;color:#f8fafc;margin-bottom:8px;" />
+      <div id="pinErr" style="color:#fca5a5;font-size:13px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="pinBack" style="flex:1;padding:10px;border-radius:8px;border:1px solid #26334d;background:transparent;color:#f8fafc;cursor:pointer;">Back</button>
+        <button type="button" id="pinConfirm" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Confirm Payment</button>
+      </div>
+    `;
+    el("pinBack").onclick = () => drawSelector(data);
+    el("pinConfirm").onclick = () => {
+      const pin = val("ussdPinInput");
+      if (pin.length < 4) { el("pinErr").textContent = "Enter at least 4 digits."; return; }
+      drawDone(data);
+    };
+  }
+
+  function drawDone(data) {
+    const box = el("paymentModalBox");
+    box.innerHTML = `
+      <h3 style="margin:0 0 8px;color:#22c55e;">Order Done</h3>
+      <p style="margin:0 0 8px;line-height:1.5;">Payment via <strong>${esc(provider)}</strong> is confirmed. Your order is done and <strong>the parcel is on its way</strong>.</p>
+      <p style="margin:0 0 14px;color:#94a3b8;font-size:14px;">Admin will call <strong>${esc(data.name)}</strong> on <strong>${esc(data.phone)}</strong> regarding delivery to <em>${esc(data.address)}</em>.</p>
+      <button type="button" id="pmDone" style="width:100%;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Done</button>
+    `;
+    el("pmDone").onclick = closeModal;
+  }
+
+  window.renderPaymentStep = function () {
+    const data = {
+      name: val("fullName") || "Customer",
+      phone: val("phoneNumber") || "",
+      address: val("deliveryAddress") || ""
+    };
+    const modal = el("paymentModal");
+    if (!modal) return;
+    drawSelector(data);
+    modal.style.display = "flex";
+  };
+})();
+</script>
+
 </body>
 </html>
