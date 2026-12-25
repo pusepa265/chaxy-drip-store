@@ -495,17 +495,10 @@ def create_purchase():
 @admin_required
 def admin_summary():
     conn = get_db()
-    total_revenue = conn.execute(
-        "SELECT COALESCE(SUM(total_price), 0) FROM purchases"
-    count = _first_val(cur.execute("SELECT COUNT(*) FROM products").fetchone())
-    total_units_sold = conn.execute(
-        "SELECT COALESCE(SUM(quantity), 0) FROM purchases"
-    count = _first_val(cur.execute("SELECT COUNT(*) FROM products").fetchone())
-    total_stock_units = conn.execute(
-        "SELECT COALESCE(SUM(stock), 0) FROM products"
-    count = _first_val(cur.execute("SELECT COUNT(*) FROM products").fetchone())
-    count = _first_val(cur.execute("SELECT COUNT(*) FROM products").fetchone())
-
+    total_revenue = _first_val(conn.execute("SELECT COALESCE(SUM(total_price), 0) FROM purchases").fetchone())
+    total_units_sold = _first_val(conn.execute("SELECT COALESCE(SUM(quantity), 0) FROM purchases").fetchone())
+    total_stock_units = _first_val(conn.execute("SELECT COALESCE(SUM(stock), 0) FROM products").fetchone())
+    total_orders = _first_val(conn.execute("SELECT COUNT(*) FROM purchases").fetchone())
     category_breakdown = [
         dict(r)
         for r in conn.execute(
