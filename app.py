@@ -435,14 +435,6 @@ init_db()
 def admin_portal():
     return render_template("index.html", currency=session.get("currency", "MWK"), is_admin=bool(session.get("is_admin")), portal_view="admin")
 
-
-@app.route('/api/admin/products/delete-all', methods=['POST'])
-@admin_required
-def delete_all_products():
-    conn = get_db()
-    cur = conn.execute('DELETE FROM products')
-    conn.commit()
-    return jsonify({'ok': True, 'deleted': cur.rowcount})
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
 
