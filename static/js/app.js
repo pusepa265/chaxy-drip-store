@@ -155,6 +155,18 @@ document.getElementById("checkoutForm").addEventListener("submit", async (e) => 
 });
 
 // Admin auth & dashboard
+async function loadCaptcha() {
+  const display = document.getElementById("captchaDisplay");
+  if (!display) return;
+  const res = await fetch("/api/admin/captcha", { cache: "no-store" });
+  const data = await res.json();
+  display.textContent = data.captcha || "------";
+  const input = document.getElementById("adminCaptcha");
+  if (input) input.value = "";
+}
+
+document.getElementById("refreshCaptchaBtn").addEventListener("click", loadCaptcha);
+
 async function syncAdminView() {
   const res = await fetch("/api/admin/status");
   const st = await res.json();
@@ -164,20 +176,26 @@ async function syncAdminView() {
   if (isAdmin) {
     await loadProducts();
     await loadAdminSummary();
+  } else {
+    await loadCaptcha();
   }
 }
 
 document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const username = document.getElementById("adminUsername").value;
   const password = document.getElementById("adminPassword").value;
+  const captcha = document.getElementById("adminCaptcha").value;
+
   const res = await fetch("/api/admin/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password }),
+    body: JSON.stringify({ username, password, captcha }),
   });
   const data = await res.json();
   if (!res.ok) {
     document.getElementById("loginError").textContent = data.error || "Login failed.";
+    await loadCaptcha();
     return;
   }
   document.getElementById("loginError").textContent = "";
