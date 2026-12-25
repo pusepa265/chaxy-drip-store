@@ -38,15 +38,22 @@
 
     <!-- ADMIN VIEW -->
     <section id="adminView" class="hidden">
-      <div id="adminLoginBox" class="card login-box">
+           <div id="adminLoginBox" class="card login-box">
         <h2>Admin Portal Login</h2>
-        <p>Sign in to upload products, manage stock, view sold items, and track revenue.</p>
+        <p>Sign in with your username, password, and the one-time verification code.</p>
         <form id="adminLoginForm" class="stack">
-          <input type="password" id="adminPassword" placeholder="Enter admin password" required />
+          <input type="text" id="adminUsername" placeholder="Enter admin username" required autocomplete="username" />
+          <input type="password" id="adminPassword" placeholder="Enter admin password" required autocomplete="current-password" />
+          <div class="captcha-row">
+            <span id="captchaDisplay" class="captcha-box">------</span>
+            <button type="button" id="refreshCaptchaBtn" class="btn-secondary">New Code</button>
+          </div>
+          <input type="text" id="adminCaptcha" placeholder="Enter the 6-character code above" maxlength="6" required autocomplete="off" />
           <button type="submit" class="btn-primary">Unlock Admin Portal</button>
         </form>
         <p class="msg-error" id="loginError"></p>
       </div>
+
 
       <div id="adminDashboard" class="hidden">
         <div class="admin-header">
