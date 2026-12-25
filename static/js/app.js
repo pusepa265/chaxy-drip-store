@@ -162,15 +162,23 @@ document.getElementById("checkoutForm").addEventListener("submit", async (e) => 
   e.target.reset();
   msg.style.color = "#4ade80";
   const box = document.getElementById("paymentRedirectBox");
-    const inst = document.getElementById("paymentInstructions");
-    const link = document.getElementById("paymentRedirectLink");
-    const label = data.payment_method === "TNM_MPAMBA" ? "TNM Mpamba" : "Airtel Money";
+    const logoSrc = data.payment_method === "TNM_MPAMBA" ? "/static/images/payments/tnm-mpamba.png" : "/static/images/payments/airtel-money.webp";
     msg.textContent = `Order #${data.purchase_ids.join(", ")} created. Complete payment via ${label}.`;
     if (data.payment_url) { window.location.assign(data.payment_url); return; }
-    if (box && inst) { inst.textContent = `Pay via ${label} for Order #${data.purchase_ids.join(", ")} and share your transaction ID with admin to confirm.`; box.classList.remove("hidden"); }
-    if (link) link.classList.add("hidden");
-  await loadProducts();
+    if (box) {
+      box.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><img src="${logoSrc}" alt="${label}" style="height:24px;width:auto;object-fit:contain;"><strong>${label}</strong></div><p id="paymentInstructions">Pay via ${label} for Order #${data.purchase_ids.join(", ")} and share your transaction ID with admin to confirm.</p><a id="paymentRedirectLink" class="btn-primary hidden" target="_blank" rel="noopener">Proceed to Payment</a>`;
+      box.classList.remove("hidden");
+    }
   if (isAdmin) await loadAdminSummary();
+});
+const paymentSelect = document.getElementById("paymentMethod");
+const paymentButtons = document.querySelectorAll(".payment-option");
+paymentButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const method = btn.dataset.method;
+    if (paymentSelect) paymentSelect.value = method;
+    paymentButtons.forEach((b) => { b.style.borderColor = b === btn ? "#f59e0b" : "#444"; });
+  });
 });
 
 // Admin auth & dashboard
