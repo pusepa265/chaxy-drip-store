@@ -200,7 +200,7 @@ def init_db():
         )
 
     # Seed sample products only when table is empty
-    count = cur.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+    count = cur.execute("SELECT COUNT(*) FROM products")(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
     if count == 0 and os.getenv("SEED_SAMPLE_DATA", "0") == "1":
         logo_fallback = "/static/images/chaxy-logo.png"
         samples = [
@@ -487,14 +487,14 @@ def admin_summary():
     conn = get_db()
     total_revenue = conn.execute(
         "SELECT COALESCE(SUM(total_price), 0) FROM purchases"
-    ).fetchone()[0]
+    )(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
     total_units_sold = conn.execute(
         "SELECT COALESCE(SUM(quantity), 0) FROM purchases"
-    ).fetchone()[0]
+    )(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
     total_stock_units = conn.execute(
         "SELECT COALESCE(SUM(stock), 0) FROM products"
-    ).fetchone()[0]
-    total_orders = conn.execute("SELECT COUNT(*) FROM purchases").fetchone()[0]
+    )(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
+    total_orders = conn.execute("SELECT COUNT(*) FROM purchases")(lambda r: r[0] if isinstance(r, (tuple, list)) else next(iter(r.values())) if isinstance(r, dict) else r[0])(.fetchone())
 
     category_breakdown = [
         dict(r)
