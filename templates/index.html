@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAXY DRIP STORE</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}">
+  <header class="topbar">
+    <div class="brand">
+      <img src="{{ logo_url }}" alt="CHAXY DRIP STORE Logo" class="logo-img" />
+      <div>
+        <h1>CHAXY DRIP STORE</h1>
+        <p class="subtitle">Streetwear • Footwear • Essentials</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-view="customer">Customer Store</button>
+      <button class="tab-btn" data-view="admin">Admin Portal</button>
+      <button class="cart-btn" id="openCartBtn">Cart (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- CUSTOMER VIEW -->
+    <section id="customerView">
+      <div class="category-bar" id="categoryBar">
+        <button class="cat-pill active" data-category="ALL">ALL</button>
+        {% for cat in categories %}
+          <button class="cat-pill" data-category="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="adminView" class="hidden">
+      <div id="adminLoginBox" class="card login-box">
+        <h2>Admin Portal Login</h2>
+        <p>Sign in to upload products, manage stock, view sold items, and track revenue.</p>
+        <form id="adminLoginForm" class="stack">
+          <input type="password" id="adminPassword" placeholder="Enter admin password" required />
+          <button type="submit" class="btn-primary">Unlock Admin Portal</button>
+        </form>
+        <p class="msg-error" id="loginError"></p>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="admin-header">
+          <h2>Admin Inventory & Revenue Dashboard</h2>
+          <button class="btn-secondary" id="adminLogoutBtn">Lock Portal</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Total Revenue (Sold)</span>
+            <strong id="statRevenue">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Items Sold</span>
+            <strong id="statSold">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Stock Available</span>
+            <strong id="statStock">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Customer Orders</span>
+            <strong id="statOrders">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="card">
+            <h3>Upload New Product</h3>
+            <form id="uploadProductForm" class="stack" enctype="multipart/form-data">
+              <label>Product Name
+                <input type="text" name="name" required placeholder="e.g., Drip Cargo Pants" />
+              </label>
+              <label>Category
+                <select name="category" required>
+                  {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <div class="two-col">
+                <label>Price ({{ currency }})
+                  <input type="number" name="price" step="0.01" min="0" required />
+                </label>
+                <label>Initial Stock
+                  <input type="number" name="stock" min="0" required />
+                </label>
+              </div>
+              <label>Description
+                <textarea name="description" rows="2" placeholder="Fabric, fit, or color notes"></textarea>
+              </label>
+              <label>Product Image Upload
+                <input type="file" name="image" accept="image/*" />
+              </label>
+              <button type="submit" class="btn-primary">Upload & Publish to Store</button>
+            </form>
+            <p class="msg-info" id="uploadMessage"></p>
+          </div>
+
+          <div class="card">
+            <h3>Category Stock, Sold & Revenue</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Stock Left</th>
+                    <th>Sold</th>
+                    <th>Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="categorySummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Stock Management (Available vs Sold)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Sold</th>
+                  <th>Available Stock</th>
+                  <th>Update Stock</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Customer Purchases Database</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Qty</th>
+                  <th>Total</th>
+                  <th>Address</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="purchasesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CART & CHECKOUT DRAWER -->
+  <aside class="drawer hidden" id="cartDrawer">
+    <div class="drawer-header">
+      <h3>Your Cart</h3>
+      <button id="closeCartBtn">✕</button>
+    </div>
+    <div id="cartItems" class="drawer-body"></div>
+    <div class="drawer-footer">
+      <div class="cart-total-row">
+        <span>Total</span>
+        <strong id="cartTotal">0</strong>
+      </div>
+      <form id="checkoutForm" class="stack">
+        <input type="text" name="customer_name" placeholder="Full Name" required />
+        <input type="text" name="customer_phone" placeholder="Phone Number" required />
+        <input type="email" name="customer_email" placeholder="Email (optional)" />
+        <input type="text" name="delivery_address" placeholder="Delivery Address" required />
+        <button type="submit" class="btn-primary">Complete Purchase</button>
+      </form>
+      <p class="msg-info" id="checkoutMessage"></p>
+    </div>
+  </aside>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

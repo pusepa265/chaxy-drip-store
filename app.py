@@ -1,0 +1,413 @@
+import os
+import sqlite3
+from functools import wraps
+from flask import (
+    Flask,
+    jsonify,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+)
+from werkzeug.utils import secure_filename
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "chaxy_drip.db")
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
+
+CATEGORIES = [
+    "PANTS",
+    "CAPS",
+    "SANDALS",
+    "CLOGS",
+    "UNDERWEARS",
+    "SNEAKERS",
+    "HOODIES",
+    "T-SHIRTS",
+    "JACKETS",
+    "SHORTS",
+    "SOCKS",
+    "ACCESSORIES",
+]
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-chaxy-secret-key")
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB
+
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "chaxy2026")
+CURRENCY = os.environ.get("STORE_CURRENCY", "MWK")
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(os.path.join(BASE_DIR, "static", "images"), exist_ok=True)
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def init_db():
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            price REAL NOT NULL CHECK(price >= 0),
+            stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0),
+            sold_count INTEGER NOT NULL DEFAULT 0 CHECK(sold_count >= 0),
+            description TEXT DEFAULT '',
+            image_url TEXT DEFAULT '',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS purchases (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_name TEXT NOT NULL,
+            customer_phone TEXT NOT NULL,
+            customer_email TEXT DEFAULT '',
+            delivery_address TEXT NOT NULL,
+            product_id INTEGER NOT NULL,
+            product_name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK(quantity > 0),
+            unit_price REAL NOT NULL CHECK(unit_price >= 0),
+            total_price REAL NOT NULL CHECK(total_price >= 0),
+            purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (product_id) REFERENCES products(id)
+        )
+        """
+    )
+
+    # Seed sample products only when table is empty
+    count = cur.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+    if count == 0:
+        logo_fallback = "/static/images/CHAXY%20LOGO.png"
+        samples = [
+            ("07 Patch Heavy Hoodie", "HOODIES", 45000, 12, "Boxy streetwear hoodie.", logo_fallback),
+            ("Cargo Utility Pants", "PANTS", 38000, 10, "Relaxed fit multi-pocket pants.", logo_fallback),
+            ("Structured Drip Cap", "CAPS", 15000, 20, "Embroidered street cap.", logo_fallback),
+            ("Slide Sandals Pro", "SANDALS", 18000, 15, " cushioned everyday sandals.", logo_fallback),
+            ("Foam Street Clogs", "CLOGS", 24000, 9, "Breathable sculpted clogs.", logo_fallback),
+            ("3-Pack Cotton Boxers", "UNDERWEARS", 16000, 25, "Soft waistband pack.", logo_fallback),
+            ("Chunky Runner Sneakers", "SNEAKERS", 65000, 8, "High-contrast daily sneakers.", logo_fallback),
+            ("Oversized Boxy Tee", "T-SHIRTS", 22000, 18, "Heavyweight cotton tee.", logo_fallback),
+        ]
+        cur.executemany(
+            """
+            INSERT INTO products (name, category, price, stock, description, image_url)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            samples,
+        )
+
+    conn.commit()
+    conn.close()
+
+
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not session.get("is_admin"):
+            return jsonify({"error": "Admin authentication required."}), 401
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+@app.route("/")
+def index():
+    logo_exists = os.path.exists(os.path.join(BASE_DIR, "static", "images", "CHAXY LOGO.png"))
+    logo_url = (
+        "/static/images/CHAXY%20LOGO.png"
+        if logo_exists
+        else "/static/images/CHAXY%20LOGO.jpg"
+    )
+    return render_template(
+        "index.html",
+        categories=CATEGORIES,
+        currency=CURRENCY,
+        logo_url=logo_url,
+        is_admin=bool(session.get("is_admin")),
+    )
+
+
+@app.route("/uploads/<path:filename>")
+def uploaded_file(filename):
+    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
+
+
+# ---------- Auth Routes ----------
+@app.route("/api/admin/login", methods=["POST"])
+def admin_login():
+    data = request.get_json(silent=True) or {}
+    password = data.get("password", "")
+    if password == ADMIN_PASSWORD:
+        session["is_admin"] = True
+        return jsonify({"ok": True, "is_admin": True})
+    return jsonify({"error": "Invalid admin password."}), 401
+
+
+@app.route("/api/admin/logout", methods=["POST"])
+def admin_logout():
+    session.pop("is_admin", None)
+    return jsonify({"ok": True, "is_admin": False})
+
+
+@app.route("/api/admin/status", methods=["GET"])
+def admin_status():
+    return jsonify({"is_admin": bool(session.get("is_admin"))})
+
+
+# ---------- Product & Inventory Routes ----------
+@app.route("/api/products", methods=["GET"])
+def list_products():
+    category = (request.args.get("category") or "").strip().upper()
+    in_stock_only = request.args.get("in_stock_only") == "1"
+
+    query = "SELECT * FROM products WHERE 1=1"
+    params = []
+
+    if category and category != "ALL":
+        query += " AND UPPER(category) = ?"
+        params.append(category)
+
+    if in_stock_only:
+        query += " AND stock > 0"
+
+    query += " ORDER BY id DESC"
+
+    conn = get_db()
+    rows = conn.execute(query, params).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/api/products", methods=["POST"])
+@admin_required
+def create_product():
+    name = (request.form.get("name") or "").strip()
+    category = (request.form.get("category") or "").strip().upper()
+    description = (request.form.get("description") or "").strip()
+
+    try:
+        price = float(request.form.get("price", 0))
+        stock = int(request.form.get("stock", 0))
+    except ValueError:
+        return jsonify({"error": "Price must be a number and stock must be an integer."}), 400
+
+    if not name or category not in CATEGORIES or price < 0 or stock < 0:
+        return jsonify({"error": "Invalid product fields or category."}), 400
+
+    image_url = "/static/images/CHAXY%20LOGO.png"
+    file = request.files.get("image")
+    if file and file.filename:
+        if not allowed_file(file.filename):
+            return jsonify({"error": "Unsupported image type (use png, jpg, jpeg, webp)."}), 400
+        safe_name = secure_filename(file.filename)
+        saved_name = f"{os.urandom(4).hex()}_{safe_name}"
+        file.save(os.path.join(app.config["UPLOAD_FOLDER"], saved_name))
+        image_url = f"/uploads/{saved_name}"
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        INSERT INTO products (name, category, price, stock, sold_count, description, image_url)
+        VALUES (?, ?, ?, ?, 0, ?, ?)
+        """,
+        (name, category, price, stock, description, image_url),
+    )
+    new_id = cur.lastrowid
+    conn.commit()
+    product = dict(conn.execute("SELECT * FROM products WHERE id = ?", (new_id,)).fetchone())
+    conn.close()
+
+    return jsonify(product), 201
+
+
+@app.route("/api/products/<int:product_id>/stock", methods=["PATCH"])
+@admin_required
+def update_stock(product_id):
+    data = request.get_json(silent=True) or {}
+    try:
+        stock = int(data["stock"])
+        if stock < 0:
+            raise ValueError()
+    except (KeyError, ValueError, TypeError):
+        return jsonify({"error": "Stock must be a non-negative integer."}), 400
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("UPDATE products SET stock = ? WHERE id = ?", (stock, product_id))
+    if cur.rowcount == 0:
+        conn.close()
+        return jsonify({"error": "Product not found."}), 404
+    conn.commit()
+    row = dict(conn.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone())
+    conn.close()
+    return jsonify(row)
+
+
+# ---------- Purchases & Revenue Routes ----------
+@app.route("/api/purchases", methods=["POST"])
+def create_purchase():
+    data = request.get_json(silent=True) or {}
+    customer_name = (data.get("customer_name") or "").strip()
+    customer_phone = (data.get("customer_phone") or "").strip()
+    customer_email = (data.get("customer_email") or "").strip()
+    delivery_address = (data.get("delivery_address") or "").strip()
+    items = data.get("items") or []
+
+    if not customer_name or not customer_phone or not delivery_address:
+        return jsonify({"error": "Name, phone, and delivery address are required."}), 400
+    if not isinstance(items, list) or len(items) == 0:
+        return jsonify({"error": "Your cart is empty."}), 400
+
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute("BEGIN IMMEDIATE")
+        created_orders = []
+
+        for item in items:
+            product_id = int(item.get("product_id"))
+            qty = int(item.get("quantity", 0))
+            if qty <= 0:
+                raise ValueError("Invalid item quantity.")
+
+            product = cur.execute(
+                "SELECT * FROM products WHERE id = ?", (product_id,)
+            ).fetchone()
+            if not product:
+                raise LookupError(f"Product #{product_id} not found.")
+            if product["stock"] < qty:
+                raise ValueError(
+                    f"Insufficient stock for {product['name']} (available: {product['stock']})."
+                )
+
+            unit_price = float(product["price"])
+            total_price = unit_price * qty
+
+            cur.execute(
+                """
+                UPDATE products
+                SET stock = stock - ?, sold_count = sold_count + ?
+                WHERE id = ?
+                """,
+                (qty, qty, product_id),
+            )
+
+            cur.execute(
+                """
+                INSERT INTO purchases (
+                    customer_name, customer_phone, customer_email, delivery_address,
+                    product_id, product_name, category, quantity, unit_price, total_price
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    customer_name,
+                    customer_phone,
+                    customer_email,
+                    delivery_address,
+                    product_id,
+                    product["name"],
+                    product["category"],
+                    qty,
+                    unit_price,
+                    total_price,
+                ),
+            )
+            created_orders.append(cur.lastrowid)
+
+        conn.commit()
+        return jsonify({"ok": True, "purchase_ids": created_orders}), 201
+    except LookupError as exc:
+        conn.rollback()
+        return jsonify({"error": str(exc)}), 404
+    except ValueError as exc:
+        conn.rollback()
+        return jsonify({"error": str(exc)}), 400
+    except Exception:
+        conn.rollback()
+        return jsonify({"error": "Could not complete purchase."}), 500
+    finally:
+        conn.close()
+
+
+@app.route("/api/admin/summary", methods=["GET"])
+@admin_required
+def admin_summary():
+    conn = get_db()
+    total_revenue = conn.execute(
+        "SELECT COALESCE(SUM(total_price), 0) FROM purchases"
+    ).fetchone()[0]
+    total_units_sold = conn.execute(
+        "SELECT COALESCE(SUM(quantity), 0) FROM purchases"
+    ).fetchone()[0]
+    total_stock_units = conn.execute(
+        "SELECT COALESCE(SUM(stock), 0) FROM products"
+    ).fetchone()[0]
+    total_orders = conn.execute("SELECT COUNT(*) FROM purchases").fetchone()[0]
+
+    category_breakdown = [
+        dict(r)
+        for r in conn.execute(
+            """
+            SELECT
+                p.category,
+                COALESCE(SUM(p.stock), 0) AS available_stock,
+                COALESCE(SUM(p.sold_count), 0) AS sold_units,
+                COALESCE((
+                    SELECT SUM(pu.total_price)
+                    FROM purchases pu
+                    WHERE pu.category = p.category
+                ), 0) AS revenue
+            FROM products p
+            GROUP BY p.category
+            ORDER BY p.category ASC
+            """
+        ).fetchall()
+    ]
+
+    purchases = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT * FROM purchases ORDER BY id DESC LIMIT 200"
+        ).fetchall()
+    ]
+    conn.close()
+
+    return jsonify(
+        {
+            "total_revenue": float(total_revenue),
+            "total_units_sold": int(total_units_sold),
+            "total_stock_units": int(total_stock_units),
+            "total_orders": int(total_orders),
+            "category_breakdown": category_breakdown,
+            "purchases": purchases,
+        }
+    )
+
+
+init_db()
+
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0", port=5000)
+
