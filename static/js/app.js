@@ -317,3 +317,5 @@ async function saveStock(productId) {
 
 renderCart();
 loadProducts();
+
+document.getElementById('deleteAllProductsBtn')?.addEventListener('click', async () = if (!confirm('Delete ALL products, stock, and revenue records?')) return; const r = await fetch('/api/admin/products/delete-all', { method: 'POST' }); if (!r.ok) { alert('Delete failed.'); return; } if (typeof syncAdminView === 'function') await syncAdminView(); if (typeof loadProducts === 'function') await loadProducts(); });
