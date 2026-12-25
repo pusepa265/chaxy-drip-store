@@ -281,8 +281,8 @@
       <h3 style="margin:0 0 6px;">Select Payment Method</h3>
       <p style="margin:0 0 12px;color:#94a3b8;font-size:14px;">Customer: ${esc(data.name)} (${esc(data.phone)})</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <button type="button" id="pickAirtel" style="padding:10px;border-radius:8px;border:1px solid ${provider==="Airtel Money"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;">Airtel Money</button>
-        <button type="button" id="pickTigo" style="padding:10px;border-radius:8px;border:1px solid ${provider==="TNM Mpamba"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;">TNM Mpamba</button>
+        <button type="button" id="pickAirtel" style="padding:10px;border-radius:8px;border:1px solid ${provider==="Airtel Money"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;"><img src="/static/images/airtel-money.png" alt="Airtel Money" style="width:24px;height:24px;border-radius:6px;object-fit:cover;margin-right:8px;vertical-align:middle;">Airtel Money</button>
+        <button type="button" id="pickTigo" style="padding:10px;border-radius:8px;border:1px solid ${provider==="TNM Mpamba"?"#f5b301":"#26334d"};background:#162033;color:#f8fafc;font-weight:700;cursor:pointer;"><img src="/static/images/tnm-mpamba.jpg" alt="TNM Mpamba" style="width:24px;height:24px;border-radius:6px;object-fit:cover;margin-right:8px;vertical-align:middle;">TNM Mpamba</button>
       </div>
       <label style="display:block;color:#94a3b8;font-size:13px;margin-bottom:4px;">Phone number where the money is</label>
       <input id="walletPhoneInput" type="tel" value="${esc(data.walletPhone || data.phone)}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #26334d;background:#162033;color:#f8fafc;margin-bottom:10px;" />
@@ -369,7 +369,7 @@
     var c=id("chaxyPayCard");if(!c)return;
     c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-size:1.05rem">Choose Payment Method</h3><button type="button" id="chaxyClosePop" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;width:32px;height:32px;cursor:pointer">✕</button></div>'+
     '<div style="color:#94a3b8;font-size:.86rem;margin-bottom:12px">'+(d.totalText?'Amount: <strong style="color:#f5b301">'+esc(d.totalText)+'</strong> • ':'')+esc(d.name)+'</div>'+
-    '<div style="display:grid;gap:8px;margin-bottom:12px"><button type="button" class="chaxy-method-btn '+(sel==="Airtel Money"?"active":"")+'" id="chaxyA">Airtel Money</button><button type="button" class="chaxy-method-btn '+(sel==="TNM Mpamba"?"active":"")+'" id="chaxyM">TNM Mpamba</button></div>'+
+    '<div style="display:grid;gap:8px;margin-bottom:12px"><button type="button" class="chaxy-method-btn '+(sel==="Airtel Money"?"active":"")+'" id="chaxyA"><img src="/static/images/airtel-money.png" alt="Airtel Money" style="width:24px;height:24px;border-radius:6px;object-fit:cover;margin-right:8px;vertical-align:middle;">Airtel Money</button><button type="button" class="chaxy-method-btn '+(sel==="TNM Mpamba"?"active":"")+'" id="chaxyM"><img src="/static/images/tnm-mpamba.jpg" alt="TNM Mpamba" style="width:24px;height:24px;border-radius:6px;object-fit:cover;margin-right:8px;vertical-align:middle;">TNM Mpamba</button></div>'+
     '<label style="display:block;color:#94a3b8;font-size:.82rem;margin-bottom:4px">Mobile Money Number</label>'+
     '<input id="chaxyW" type="tel" value="'+esc(d.walletPhone||d.phone)+'" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;margin-bottom:8px;box-sizing:border-box"/>'+
     '<div id="chaxyE" style="color:#fca5a5;font-size:.82rem;min-height:18px;margin-bottom:6px"></div>'+
