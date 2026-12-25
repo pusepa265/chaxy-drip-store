@@ -1,4 +1,5 @@
 import os
+import random
 import sqlite3
 from functools import wraps
 from flask import (
@@ -36,6 +37,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "change-this-chaxy-secret-key")
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB
 
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "chaxy2026")
 CURRENCY = os.environ.get("STORE_CURRENCY", "MWK")
 
@@ -153,14 +155,34 @@ def uploaded_file(filename):
 
 
 # ---------- Auth Routes ----------
+@app.route("/api/admin/captcha", methods=["GET"])
+def get_admin_captcha():
+    chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    code = "".join(random.choices(chars, k=6))
+    session["admin_captcha"] = code
+    return jsonify({"captcha": code})
+
+
 @app.route("/api/admin/login", methods=["POST"])
 def admin_login():
     data = request.get_json(silent=True) or {}
-    password = data.get("password", "")
-    if password == ADMIN_PASSWORD:
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+    captcha_input = (data.get("captcha") or "").strip().upper()
+
+    # Expire immediately on verification attempt (success or failure)
+    expected_captcha = session.pop("admin_captcha", None)
+    if not expected_captcha:
+        return jsonify({"error": "CAPTCHA expired. Please enter the new code."}), 400
+    if captcha_input != expected_captcha:
+        return jsonify({"error": "Invalid or expired CAPTCHA code. A new code has been generated."}), 400
+
+    if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
         session["is_admin"] = True
         return jsonify({"ok": True, "is_admin": True})
-    return jsonify({"error": "Invalid admin password."}), 401
+
+    return jsonify({"error": "Invalid username or password."}), 401
+
 
 
 @app.route("/api/admin/logout", methods=["POST"])
