@@ -98,7 +98,7 @@ def init_db():
 
     # Seed sample products only when table is empty
     count = cur.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-    if count == 0:
+    if count == 0 and os.getenv("SEED_SAMPLE_DATA", "0") == "1":
         logo_fallback = "/static/images/chaxy-logo.png"
         samples = [
             ("07 Patch Heavy Hoodie", "HOODIES", 45000, 12, "Boxy streetwear hoodie.", logo_fallback),
