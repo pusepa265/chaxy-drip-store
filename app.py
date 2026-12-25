@@ -430,6 +430,11 @@ def admin_summary():
 
 init_db()
 
+
+@app.route("/admin")
+def admin_portal():
+    return render_template("index.html", currency=session.get("currency", "MWK"), is_admin=bool(session.get("is_admin")), portal_view="admin")
+
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
 
