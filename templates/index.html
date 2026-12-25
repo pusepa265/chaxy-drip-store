@@ -202,9 +202,18 @@
         <input type="text" name="customer_phone" placeholder="Phone Number" required />
         <input type="email" name="customer_email" placeholder="Email (optional)" />
         <input type="text" name="delivery_address" placeholder="Delivery Address" required />
+      <select name="payment_method" id="paymentMethod" required>
+        <option value="" disabled selected>Select Payment Method</option>
+        <option value="AIRTEL_MONEY">Airtel Money</option>
+        <option value="TNM_MPAMBA">TNM Mpamba</option>
+      </select>
         <button type="submit" class="btn-primary">Complete Purchase</button>
       </form>
       <p class="msg-info" id="checkoutMessage"></p>
+    <div id="paymentRedirectBox" class="hidden" style="margin-top:10px;padding:10px;border:1px solid #444;border-radius:6px;">
+      <p id="paymentInstructions"></p>
+      <a id="paymentRedirectLink" class="btn-primary hidden" target="_blank" rel="noopener">Proceed to Payment</a>
+    </div>
     </div>
   </aside>
 

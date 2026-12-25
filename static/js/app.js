@@ -141,6 +141,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async (e) => 
     customer_phone: formData.get("customer_phone"),
     customer_email: formData.get("customer_email"),
     delivery_address: formData.get("delivery_address"),
+      payment_method: formData.get("payment_method"),
     items: cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
   };
 
@@ -160,7 +161,14 @@ document.getElementById("checkoutForm").addEventListener("submit", async (e) => 
   renderCart();
   e.target.reset();
   msg.style.color = "#4ade80";
-  msg.textContent = `Purchase recorded (#${data.purchase_ids.join(", ")}).`;
+  const box = document.getElementById("paymentRedirectBox");
+    const inst = document.getElementById("paymentInstructions");
+    const link = document.getElementById("paymentRedirectLink");
+    const label = data.payment_method === "TNM_MPAMBA" ? "TNM Mpamba" : "Airtel Money";
+    msg.textContent = `Order #${data.purchase_ids.join(", ")} created. Complete payment via ${label}.`;
+    if (data.payment_url) { window.location.assign(data.payment_url); return; }
+    if (box && inst) { inst.textContent = `Pay via ${label} for Order #${data.purchase_ids.join(", ")} and share your transaction ID with admin to confirm.`; box.classList.remove("hidden"); }
+    if (link) link.classList.add("hidden");
   await loadProducts();
   if (isAdmin) await loadAdminSummary();
 });

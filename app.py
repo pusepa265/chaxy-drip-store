@@ -296,7 +296,10 @@ def create_purchase():
     delivery_address = (data.get("delivery_address") or "").strip()
     items = data.get("items") or []
 
-    if not customer_name or not customer_phone or not delivery_address:
+    payment_method = (data.get("payment_method") or "").strip().upper()
+    if payment_method not in ("AIRTEL_MONEY", "TNM_MPAMBA"):
+        return jsonify({"error": "Select Airtel Money or TNM Mpamba."}), 400
+
         return jsonify({"error": "Name, phone, and delivery address are required."}), 400
     if not isinstance(items, list) or len(items) == 0:
         return jsonify({"error": "Your cart is empty."}), 400
@@ -339,9 +342,9 @@ def create_purchase():
                 """
                 INSERT INTO purchases (
                     customer_name, customer_phone, customer_email, delivery_address,
-                    product_id, product_name, category, quantity, unit_price, total_price
+                    product_id, product_name, category, quantity, unit_price, total_price, payment_method, payment_status
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     customer_name,
@@ -354,12 +357,14 @@ def create_purchase():
                     qty,
                     unit_price,
                     total_price,
-                ),
+                    payment_method,
+                    "PENDING_PAYMENT",
+                    ),
             )
             created_orders.append(cur.lastrowid)
 
         conn.commit()
-        return jsonify({"ok": True, "purchase_ids": created_orders}), 201
+        return jsonify({"ok": True, "purchase_ids": created_orders, "payment_method": payment_method}), 201
     except LookupError as exc:
         conn.rollback()
         return jsonify({"error": str(exc)}), 404
