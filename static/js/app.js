@@ -317,3 +317,21 @@ async function saveStock(productId) {
 
 renderCart();
 loadProducts();
+
+document.getElementById("deleteAllProductsBtn")?.addEventListener("click", async () => {
+  if (!window.confirm("Delete ALL products from inventory? This cannot be undone.")) return;
+  const typed = window.prompt("Type DELETE ALL to confirm wiping the catalog:");
+  if (typed !== "DELETE ALL") return;
+
+  const res = await fetch("/api/admin/products/delete-all", { method: "POST" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    alert(data.error || "Failed to delete products.");
+    return;
+  }
+
+  alert(`Deleted ${data.deleted ?? 0} products.`);
+  if (typeof syncAdminView === "function") await syncAdminView();
+  if (typeof loadAdminSummary === "function") await loadAdminSummary();
+  if (typeof loadProducts === "function") await loadProducts();
+});
