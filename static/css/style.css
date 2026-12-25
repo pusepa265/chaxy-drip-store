@@ -283,3 +283,19 @@ td {
   color: var(--gold-light);
   user-select: none;
 }
+
+
+.cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  background: #f7f6f2;
+  border-radius: 6px;
+  padding: 2px;
+}
