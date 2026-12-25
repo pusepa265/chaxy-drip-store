@@ -6,28 +6,49 @@
   <title>CHAXY DRIP STORE</title>
   <link rel="stylesheet" href="/static/css/style.css" />
 
+
 <style id="chaxy-cart-compact">
-  /* Compact Your Cart drawer so it feels genuine and keeps details scrollable */
-  [class*="cart-drawer"], [class*="drawer"], [id*="cartDrawer"], [id*="cart-drawer"] {
-    width: min(360px, 84vw) !important;
-    max-width: 84vw !important;
-    padding: 12px 14px !important;
+  /* Smaller, genuine cart drawer + guaranteed scrollability */
+  [class*="cart-drawer"], [class*="drawer"], [id*="cartDrawer"], [id*="cart-drawer"], aside[role="dialog"] {
+    width: min(320px, 76vw) !important;
+    max-width: 76vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    padding: 10px 12px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
+    gap: 8px !important;
+    font-size: 0.85rem !important;
   }
   [class*="cart-item"], [class*="cartItem"], .cart-item {
-    padding: 8px 10px !important;
-    gap: 8px !important;
-    font-size: 0.88rem !important;
+    padding: 7px 9px !important;
+    gap: 6px !important;
+    font-size: 0.82rem !important;
   }
   [class*="cart-item"] button, .cart-item button, [class*="remove"] {
-    padding: 5px 9px !important;
-    font-size: 0.8rem !important;
+    padding: 4px 8px !important;
+    font-size: 0.76rem !important;
+  }
+  #checkoutForm {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding-bottom: 12px !important;
   }
   #checkoutForm .field, #checkoutForm input, #checkoutForm .form-control {
-    padding: 9px 11px !important;
-    margin-bottom: 8px !important;
-    font-size: 0.9rem !important;
+    padding: 7px 9px !important;
+    margin-bottom: 0 !important;
+    font-size: 0.84rem !important;
+  }
+  #checkoutForm button[type="submit"] {
+    padding: 9px 10px !important;
+    font-size: 0.86rem !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 5 !important;
   }
 </style>
 
