@@ -134,7 +134,7 @@ def admin_required(fn):
 
 @app.route("/")
 def index():
-    logo_exists = os.path.exists(os.path.join(BASE_DIR, "static", "images", "CHAXY LOGO.png"))
+    logo_exists = os.path.exists(os.path.join(BASE_DIR, "static", "images", "chaxy-logo.png"))
     logo_url = (
         "/static/images/CHAXY%20LOGO.png"
         if logo_exists
