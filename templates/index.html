@@ -5,6 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CHAXY DRIP STORE</title>
   <link rel="stylesheet" href="/static/css/style.css" />
+
+<style id="chaxy-cart-compact">
+  /* Compact Your Cart drawer so it feels genuine and keeps details scrollable */
+  [class*="cart-drawer"], [class*="drawer"], [id*="cartDrawer"], [id*="cart-drawer"] {
+    width: min(360px, 84vw) !important;
+    max-width: 84vw !important;
+    padding: 12px 14px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  [class*="cart-item"], [class*="cartItem"], .cart-item {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    font-size: 0.88rem !important;
+  }
+  [class*="cart-item"] button, .cart-item button, [class*="remove"] {
+    padding: 5px 9px !important;
+    font-size: 0.8rem !important;
+  }
+  #checkoutForm .field, #checkoutForm input, #checkoutForm .form-control {
+    padding: 9px 11px !important;
+    margin-bottom: 8px !important;
+    font-size: 0.9rem !important;
+  }
+</style>
+
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
