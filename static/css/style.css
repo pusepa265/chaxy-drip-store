@@ -412,3 +412,51 @@ body[data-page="admin"] #cartDrawer,
   min-height: 0 !important;
   overflow: visible !important;
 }
+
+#cartDrawer.open,
+#cartDrawer {
+  gap: 10px !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent !important;
+}
+
+#cartDrawer > * {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+#cartDrawer hr,
+#cartDrawer .divider,
+#cartDrawer [class*="divider"],
+#cartDrawer [class*="separator"] {
+  margin: 6px 0 !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  flex: 0 0 1px !important;
+}
+
+#cartDrawer form,
+#cartDrawer .cart-footer,
+#cartDrawer .checkout-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+}
+
+#cartDrawer::-webkit-scrollbar {
+  width: 6px;
+}
+
+#cartDrawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#cartDrawer::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
