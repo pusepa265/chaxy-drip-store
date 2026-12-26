@@ -540,6 +540,11 @@ def admin_summary():
 
 
 init_db()
+@app.after_request
+def add_no_cache_headers(response):
+    if request.path.startswith("/api/admin/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 
 @app.route("/admin")
