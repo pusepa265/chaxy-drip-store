@@ -378,3 +378,25 @@ document.getElementById("deleteAllProductsBtn")?.addEventListener("click", async
     }
   });
 })();
+
+function syncFlagImage(select) {
+  if (!select) return;
+  var wrap = select.closest(".phone-select-wrap") || select.parentElement;
+  var img = wrap ? wrap.querySelector(".phone-flag-img") : null;
+  var opt = select.options[select.selectedIndex];
+  var iso = (opt && opt.dataset && opt.dataset.iso) || "mw";
+  if (img) {
+    img.src = "https://flagcdn.com/w20/" + iso + ".png";
+    img.alt = iso.toUpperCase() + " flag";
+  }
+}
+
+document.addEventListener("change", function (e) {
+  if (e.target && e.target.classList.contains("country-code-select")) {
+    syncFlagImage(e.target);
+  }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".country-code-select").forEach(syncFlagImage);
+});
