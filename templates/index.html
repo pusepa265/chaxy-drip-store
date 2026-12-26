@@ -433,16 +433,108 @@
   document.addEventListener("click",go,true);document.addEventListener("submit",go,true);
 })();
 </script>
-<section id="about-us" class="info-section" style="max-width:960px;margin:32px auto;padding:20px;color:#cbd5e1;">
-  <h2>About Us</h2>
-  <p>
-    Chaxy Drip Store is a retail store based at Jenda Trading Centre in Mzimba District, Malawi, built around one simple promise: 100% original stuff. Whether you are picking up everyday essentials or fresh drops&mdash;starting with categories like SNEAKERS&mdash;we curate authentic pieces you can wear and trust without second-guessing quality. Shoppers can browse online, check live stock, add items to their cart, and place orders for local pickup or delivery across Jenda and surrounding areas.
-  </p>
+<footer id="about-us" class="info-section" style="width:100%;box-sizing:border-box;background:#19345e;color:#e2e8f0;padding:44px 28px 24px;font-family:inherit;">
+  <style>
+    #about-us .footer-grid {
+      max-width:1160px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:40px;
+      align-items:start;
+    }
+    #about-us .footer-heading {
+      margin:0 0 14px;
+      color:#2dd4bf;
+      font-size:0.95rem;
+      font-weight:700;
+      letter-spacing:0.04em;
+      text-transform:uppercase;
+    }
+    #about-us .footer-list {
+      list-style:none;
+      margin:0;
+      padding:0;
+    }
+    #about-us .footer-list li {
+      margin-bottom:8px;
+      font-size:0.92rem;
+      line-height:1.45;
+      color:#e2e8f0;
+    }
+    #about-us .footer-contact-row {
+      display:flex;
+      align-items:flex-start;
+      gap:8px;
+      margin-bottom:10px;
+      font-size:0.92rem;
+      line-height:1.5;
+      color:#e2e8f0;
+    }
+    #about-us a {
+      color:#e2e8f0;
+      text-decoration:underline;
+      text-underline-offset:2px;
+    }
+    #about-us .footer-bottom {
+      max-width:1160px;
+      margin:32px auto 0;
+      padding-top:18px;
+      border-top:1px solid rgba(226,232,240,0.2);
+      text-align:center;
+      font-size:0.85rem;
+      color:#cbd5e1;
+    }
+    @media (max-width:860px) {
+      #about-us .footer-grid { grid-template-columns:1fr; gap:28px; }
+    }
+  </style>
 
-  <h3>About Staff</h3>
-  <p>
-    At Chaxy Drip Store, our team keeps the storefront running smoothly&mdash;from authenticating incoming stock and updating inventory counts to packing orders and supporting customers at Jenda Trading Centre. Every member of staff shares a practical, hands-on mindset: accurate stock tracking, honest service, fast turnaround, and reliable support before and after checkout.
-  </p>
-</section>
+  <div class="footer-grid">
+    <div>
+      <h2 class="footer-heading">Chaxy Drip Store</h2>
+      <p style="margin:0;font-size:0.92rem;line-height:1.6;color:#e2e8f0;">
+        Chaxy Drip Store is a retail store based at Jenda Trading Centre in Mzimba District, Malawi, built around one simple promise: 100% original stuff. Whether you are picking up everyday essentials or fresh drops&mdash;starting with categories like SNEAKERS&mdash;we curate authentic pieces you can wear and trust without second-guessing quality. Shoppers can browse online, check live stock, add items to their cart, and place orders for local pickup or delivery across Jenda and surrounding areas.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">About Staff</h2>
+      <ul class="footer-list">
+        <li>Stock Authentication &amp; Curation</li>
+        <li>Live Inventory &amp; Restocking</li>
+        <li>Order Packing &amp; Dispatch</li>
+        <li>Jenda Counter Support</li>
+        <li>Sizing &amp; Fit Guidance</li>
+        <li>Pickup &amp; Delivery Coordination</li>
+        <li>After-Sales Customer Care</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Visit &amp; Contact Us</h2>
+      <div class="footer-contact-row">
+        <span>&#128205;</span>
+        <span><strong>Address:</strong> Jenda Trading Centre, Mzimba District, Malawi</span>
+      </div>
+      <div class="footer-contact-row">
+        <span>&#128222;</span>
+        <span><strong>Phone / WhatsApp:</strong> <a href="tel:+265000000000">+265 000 000 000</a></span>
+      </div>
+      <div class="footer-contact-row">
+        <span>&#9993;</span>
+        <span><strong>Email:</strong> <a href="mailto:support@chaxydrip.example">support@chaxydrip.example</a></span>
+      </div>
+      <div class="footer-contact-row" style="margin-bottom:0;">
+        <span>&#8987;</span>
+        <span><strong>Hours:</strong> Mon&ndash;Sat, 08:00 &ndash; 18:00 CAT</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    &copy; 2026 CHAXY DRIP STORE &bull; 100% Original Stuff
+  </div>
+</footer>18
 </body>
 </html>
