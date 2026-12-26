@@ -402,6 +402,5 @@
   document.addEventListener("click",go,true);document.addEventListener("submit",go,true);
 })();
 </script>
-<script>(function(){function closeDrawer(){var d=document.getElementById("cartDrawer");if(d){d.classList.add("hidden");d.classList.remove("open","active","show","is-open");d.setAttribute("aria-hidden","true");d.style.transform="translateX(100%)";}}document.addEventListener("click",function(e){var b=e.target.closest("#closeCartBtn,[data-close-cart]");if(!b)return;e.preventDefault();e.stopPropagation();closeDrawer();},true);if(location.pathname.indexOf("/admin")!==-1){document.addEventListener("DOMContentLoaded",closeDrawer);setTimeout(closeDrawer,150);}})();</script>
 </body>
 </html>
