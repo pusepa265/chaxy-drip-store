@@ -256,7 +256,7 @@ document.getElementById("uploadProductForm").addEventListener("submit", async (e
 });
 
 async function loadAdminSummary() {
-  const res = await fetch("/api/admin/summary");
+ const res = await fetch(`/api/admin/summary?_=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) return;
   const s = await res.json();
 
@@ -278,7 +278,7 @@ async function loadAdminSummary() {
     )
     .join("");
 
-  const allRes = await fetch("/api/products?category=ALL");
+  const allRes = await fetch(`/api/products?category=ALL&_=${Date.now()}`, { cache: "no-store" });
   const allProducts = await allRes.json();
   document.getElementById("adminProductsBody").innerHTML = allProducts
     .map(
