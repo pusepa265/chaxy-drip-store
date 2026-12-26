@@ -344,3 +344,48 @@ body[data-page="admin"] #cartDrawer,
 .is-admin #cartDrawer {
   display: none !important;
 }
+
+#cartDrawer.open,
+#cartDrawer {
+  top: 84px !important;
+  right: 18px !important;
+  bottom: auto !important;
+  width: min(310px, 25vw) !important;
+  max-width: 92vw !important;
+  height: auto !important;
+  max-height: calc(100vh - 116px) !important;
+  overflow-y: auto !important;
+  border-radius: 14px !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+}
+
+#cartDrawer *,
+#cartDrawer *::before,
+#cartDrawer *::after {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+
+#cartDrawer input,
+#cartDrawer textarea,
+#cartDrawer select,
+#cartDrawer button {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#cartDrawer .cart-header,
+#cartDrawer header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+#cartDrawer #closeCartBtn,
+#cartDrawer [data-close-cart] {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  padding: 4px 10px !important;
+}
