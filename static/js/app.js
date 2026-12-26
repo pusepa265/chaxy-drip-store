@@ -365,7 +365,8 @@ document.getElementById("deleteAllProductsBtn")?.addEventListener("click", async
     } else {
       d.classList.remove("open");
       d.setAttribute("aria-hidden", "true");
-      d.style.transform = "translateX(100%)";
+            d.style.transform = "translateX(calc(100% + 28px))";
+
     }
   }
   document.addEventListener("click", function (e) {
