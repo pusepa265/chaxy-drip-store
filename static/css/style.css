@@ -460,3 +460,33 @@ body[data-page="admin"] #cartDrawer,
   background: rgba(255, 255, 255, 0.25);
   border-radius: 999px;
 }
+
+#cartDrawer .phone-group,
+.phone-group {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+#cartDrawer .phone-group > select.country-code-select,
+.phone-group > select.country-code-select {
+  flex: 0 0 104px !important;
+  width: 104px !important;
+  min-width: 104px !important;
+  max-width: 104px !important;
+  height: 40px !important;
+  padding: 6px 8px !important;
+  margin: 0 !important;
+}
+
+#cartDrawer .phone-group > input.phone-local-input,
+.phone-group > input.phone-local-input {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  margin: 0 !important;
+}
