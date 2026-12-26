@@ -336,8 +336,8 @@ loadProducts();
 
 document.getElementById("deleteAllProductsBtn")?.addEventListener("click", async () => {
   if (!window.confirm("Delete ALL products from inventory? This cannot be undone.")) return;
-  const typed = window.prompt("Type DELETE ALL to confirm wiping the catalog:");
-  if (typed !== "DELETE ALL") return;
+   const typed = window.prompt("Type DELETE to confirm wiping the catalog:");
+  if (!typed || typed.trim().toUpperCase() !== "DELETE") return;
 
   const res = await fetch("/api/admin/products/delete-all", { method: "POST" });
   const data = await res.json().catch(() => ({}));
