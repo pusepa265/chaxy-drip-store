@@ -57,9 +57,10 @@ body {
 }
 .brand h1 {
   margin: 0;
-  font-size: 1.3rem;
+  font-family: "Blaka", Impact, sans-serif;
+  font-size: 2rem; /* optional: Blaka can look small at 1.3rem */
   letter-spacing: 0.06em;
-  color: var(--gold-light);
+  color: var(--gold-light); /* keeps your yellow-gold variable */
 }
 .subtitle {
   margin: 0.15rem 0 0;
