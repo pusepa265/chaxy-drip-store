@@ -324,17 +324,22 @@ td {
 
 #cartDrawer {
   position: fixed;
-  top: 0;
-  right: 0;
-  height: 100vh;
-  width: min(380px, 92vw);
-  transform: translateX(100%);
+  top: 84px;
+  right: 18px;
+  width: min(320px, 26vw);
+  max-width: 92vw;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  border-radius: 14px;
+  transform: translateX(calc(100% + 28px));
   transition: transform 0.2s ease;
   z-index: 60;
 }
+
 #cartDrawer.open {
-  transform: translateX(0);
+  transform: translateX(0) !important;
 }
+
 body[data-page="admin"] #cartDrawer,
 .is-admin #cartDrawer {
   display: none !important;
