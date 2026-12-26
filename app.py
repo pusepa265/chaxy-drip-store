@@ -556,19 +556,27 @@ def admin_portal():
 def admin_delete_all_products():
     conn = get_db()
     try:
-            count_cur = conn.execute("SELECT COUNT(*) FROM products")
-            count_row = count_cur.fetchone()
-            deleted = count_row[0] if count_row else 0
-            conn.execute("DELETE FROM products")
-            conn.commit()
-            return jsonify({"ok": True, "deleted": deleted})
+        count_row = conn.execute("SELECT COUNT(*) AS cnt FROM products").fetchone()
+        if count_row is None:
+            deleted = 0
+        elif isinstance(count_row, dict):
+            deleted = next(iter(count_row.values()), 0)
+        else:
+            deleted = count_row[0]
 
-
+        cur = conn.execute("DELETE FROM products")
+        conn.commit()
+        return jsonify({
+            "ok": True,
+            "deleted": int(deleted or 0),
+            "rowcount": getattr(cur, "rowcount", None),
+        })
     except Exception as exc:
         conn.rollback()
         return jsonify({"error": str(exc)}), 400
     finally:
         conn.close()
+
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
