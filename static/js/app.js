@@ -351,3 +351,29 @@ document.getElementById("deleteAllProductsBtn")?.addEventListener("click", async
   if (typeof loadAdminSummary === "function") await loadAdminSummary();
   if (typeof loadProducts === "function") await loadProducts();
 });
+
+(function () {
+  function setDrawerOpen(open) {
+    var d = document.getElementById("cartDrawer");
+    if (!d) return;
+    if (open) {
+      d.hidden = false;
+      d.classList.remove("hidden");
+      d.classList.add("open");
+      d.setAttribute("aria-hidden", "false");
+      d.style.transform = "translateX(0)";
+    } else {
+      d.classList.remove("open");
+      d.setAttribute("aria-hidden", "true");
+      d.style.transform = "translateX(100%)";
+    }
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#openCartBtn,[data-open-cart]")) {
+      setDrawerOpen(true);
+    } else if (e.target.closest("#closeCartBtn,[data-close-cart]")) {
+      e.preventDefault();
+      setDrawerOpen(false);
+    }
+  });
+})();
