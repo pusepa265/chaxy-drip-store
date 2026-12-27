@@ -117,11 +117,22 @@
 #productGrid .product-card img,#productGrid .card img,#productGrid article img,#productGrid > div img{width:100%!important;height:auto!important;aspect-ratio:4/3!important;min-height:190px!important;max-height:260px!important;object-fit:contain!important;object-position:center!important;background:#0d131d!important;padding:6px!important;border-radius:10px!important;display:block!important}
 #productGrid .price,#productGrid .product-price,#productGrid [class*="price"]{font-size:clamp(1rem,1.25vw,1.25rem)!important;font-weight:800!important;line-height:1.25!important;letter-spacing:.01em!important}
 </style>
+<style id="chaxy-brand-theme">
+:root{--bg:#0b0e13;--surface:#121822;--primary:#1f57d6;--accent:#d89638;--text:#f5f7fa;--muted:#9aa5b5}
+body{background:#0b0e13!important;color:#f5f7fa!important}
+header,nav,.navbar,.site-header{background:#0b0e13!important;border-bottom:1px solid #1e2736!important}
+.product-card,.card,#productGrid > div{background:#121822!important;border:1px solid #1e2736!important}
+#productGrid .product-card img,#productGrid .card img,#productGrid article img,#productGrid > div img{background:#0b0e13!important}
+#productGrid .price,#productGrid .product-price,#productGrid [class*="price"]{color:#d89638!important}
+button,.btn,.add-to-cart,.cart-btn,a.btn{background:#1f57d6!important;border-color:#1f57d6!important;color:#fff!important}
+button:hover,.btn:hover,.add-to-cart:hover{background:#2b67ef!important}
+footer{background:#0b0e13!important;border-top:1px solid #1e2736!important}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
     <div class="brand">
-            <img src="/static/images/chaxy-logo.png?v=4" alt="CHAXY DRIP STORE Logo" class="logo-img" />
+            <img src="/static/img/chaxy-logo.webp" alt="CHAXY DRIP STORE Logo" class="logo-img" />
       <div>
         <h1>CHAXY DRIP STORE</h1>
         <p class="subtitle">Streetwear • Footwear • Essentials</p>
