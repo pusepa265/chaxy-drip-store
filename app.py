@@ -289,8 +289,8 @@ def uploaded_file(filename):
     try:
         conn = get_db()
         row = conn.execute(
-            "SELECT data, mime_type FROM image_blobs WHERE filename = ? OR image_url = ? LIMIT 1",
-            (filename, f"/uploads/{filename}"),
+            "SELECT mime_type, data FROM image_blobs WHERE filename = ?",
+            (filename,),
         ).fetchone()
         conn.close()
         if row:
@@ -396,6 +396,19 @@ def create_product():
         safe_name = secure_filename(file.filename)
         saved_name = f"{os.urandom(4).hex()}_{safe_name}"
         file.save(os.path.join(app.config["UPLOAD_FOLDER"], saved_name))
+        try:
+            with open(os.path.join(app.config["UPLOAD_FOLDER"], saved_name), "rb") as fh:
+                blob_data = fh.read()
+            conn_b = get_db()
+            mime = file.mimetype or "image/jpeg"
+            if os.environ.get("DATABASE_URL", "").startswith("postgres"):
+                conn_b.execute("INSERT INTO image_blobs (filename, mime_type, data) VALUES (%s, %s, %s) ON CONFLICT (filename) DO UPDATE SET mime_type = EXCLUDED.mime_type, data = EXCLUDED.data", (saved_name, mime, blob_data))
+            else:
+                conn_b.execute("INSERT OR REPLACE INTO image_blobs (filename, mime_type, data) VALUES (?, ?, ?)", (saved_name, mime, blob_data))
+            conn_b.commit()
+            conn_b.close()
+        except Exception:
+            pass
         image_url = f"/uploads/{saved_name}"
 
     conn = get_db()
