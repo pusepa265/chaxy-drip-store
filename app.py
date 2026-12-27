@@ -297,12 +297,20 @@ def uploaded_file(filename):
             r = dict(row)
             if r.get("data"):
                 from flask import Response
-                return Response(r["data"], mimetype=r.get("mime_type") or "image/jpeg")
+                payload = r["data"]
+                mime = r.get("mime_type") or "image/jpeg"
+                etag = hashlib.md5(payload).hexdigest()
+                resp = Response(payload, mimetype=mime)
+                resp.headers["Cache-Control"] = "public, max-age=86400"
+                resp.headers["ETag"] = f'"{etag}"'
+                return resp
     except Exception:
         pass
     logo_dir = os.path.join(BASE_DIR, "static", "images")
     if os.path.isfile(os.path.join(logo_dir, "chaxy-logo.png")):
-        return send_from_directory(logo_dir, "chaxy-logo.png")
+        resp = send_from_directory(logo_dir, "chaxy-logo.png", max_age=86400)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
     return send_from_directory(upload_dir, filename)
 
 

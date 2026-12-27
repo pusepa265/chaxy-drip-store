@@ -696,7 +696,7 @@
 
         const src = findThumbSrc(title);
         const imgHtml = src
-          ? `<img class="chaxy-cart-thumb" src="${src}" alt="${title.replace(/"/g, '&quot;')}" onerror="this.style.display='none'">`
+          ? `<img class="chaxy-cart-thumb" loading="lazy" decoding="async" src="${src}" alt="${title.replace(/"/g, '&quot;')}" onerror="this.style.display='none'">`
           : '';
 
         row.dataset.chaxyCompact = '1';
