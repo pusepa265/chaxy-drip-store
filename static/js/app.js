@@ -399,3 +399,34 @@ document.addEventListener("change", function (e) {
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll(".country-code-select").forEach(syncFlagImage);
 });
+
+
+(function () {
+  const bar = document.getElementById("categoryBar");
+  const toggle = document.getElementById("categoryToggleBtn");
+  const menu = document.getElementById("categoryMenu");
+  if (!bar || !toggle || !menu) return;
+
+  function setMenuOpen(open) {
+    menu.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+
+  toggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setMenuOpen(!menu.classList.contains("open"));
+  });
+
+  menu.addEventListener("click", (e) => {
+    const pill = e.target.closest(".cat-pill");
+    if (!pill) return;
+    const cat = pill.dataset.category || "ALL";
+    menu.querySelectorAll(".cat-pill").forEach((p) => p.classList.toggle("active", p === pill));
+    toggle.innerHTML = `Categories: ${cat} &#9662;`;
+    setMenuOpen(false);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#categoryBar")) setMenuOpen(false);
+  });
+})();

@@ -76,6 +76,43 @@
   border-radius: 7px !important;
 }
 </style>
+<style id="chaxy-cat-dropdown">
+#categoryBar {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#categoryToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+#categoryMenu {
+  display: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #141923;
+  border: 1px solid #2b3a55;
+}
+#categoryMenu.open {
+  display: flex;
+}
+#categoryMenu .cat-pill {
+  flex: 0 0 auto;
+  width: auto !important;
+  white-space: nowrap;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
@@ -97,12 +134,7 @@
   <main class="container">
     <!-- CUSTOMER VIEW -->
     <section id="customerView">
-      <div class="category-bar" id="categoryBar">
-        <button class="cat-pill active" data-category="ALL">ALL</button>
-        {% for cat in categories %}
-          <button class="cat-pill" data-category="{{ cat }}">{{ cat }}</button>
-        {% endfor %}
-      </div>
+      <div class="category-bar" id="categoryBar"><button type="button" class="cat-pill active" id="categoryToggleBtn" aria-expanded="false" aria-controls="categoryMenu">Categories: ALL &#9662;</button><div id="categoryMenu" role="menu"><button type="button" class="cat-pill active" data-category="ALL">ALL</button>{% for cat in categories %}{% if cat != "ALL" %}<button type="button" class="cat-pill" data-category="{{ cat }}">{{ cat }}</button>{% endif %}{% endfor %}{% if "SHORTS" not in (categories or []) %}<button type="button" class="cat-pill" data-category="SHORTS">SHORTS</button>{% endif %}</div></div>
 
       <div class="product-grid" id="productGrid"></div>
     </section>
