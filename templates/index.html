@@ -539,32 +539,37 @@
 
 <style id="cart-mobile-maximize">
 @media (max-width: 768px) {
-  .cart-drawer,
-  .cart-panel,
-  .cart-sidebar,
-  [id*="cart-drawer"],
-  [id*="cartDrawer"],
-  [class*="cart-drawer"],
-  [class*="cart-panel"],
-  [class*="cart-sidebar"] {
-    position: fixed !important;
-    top: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
+  .cart-drawer.open,
+  .cart-drawer.active,
+  .cart-drawer.is-open,
+  .cart-panel.open,
+  .cart-panel.active,
+  .cart-sidebar.open,
+  .cart-sidebar.active,
+  [id*="cart-drawer"]:not(.closed):not(.hidden):not([style*="display: none"]),
+  [id*="cartDrawer"]:not(.closed):not(.hidden):not([style*="display: none"]),
+  [class*="cart-drawer"]:not(.closed):not(.hidden):not([style*="display: none"]),
+  [class*="cart-panel"]:not(.closed):not(.hidden):not([style*="display: none"]),
+  [class*="cart-sidebar"]:not(.closed):not(.hidden):not([style*="display: none"]) {
     left: 0 !important;
+    right: 0 !important;
     width: 100vw !important;
     max-width: 100vw !important;
-    transform: none !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
-    z-index: 9999 !important;
   }
-  .cart-drawer input,
-  .cart-drawer select,
-  .cart-drawer textarea,
-  .cart-panel input,
-  .cart-panel select,
-  .cart-panel textarea,
+  .cart-drawer.closed,
+  .cart-drawer.hidden,
+  .cart-panel.closed,
+  .cart-panel.hidden,
+  .cart-sidebar.closed,
+  .cart-sidebar.hidden,
+  [id*="cart-drawer"][aria-hidden="true"],
+  [id*="cartDrawer"][aria-hidden="true"],
+  [class*="cart-drawer"][aria-hidden="true"] {
+    transform: translateX(100%) !important;
+    pointer-events: none !important;
+  }
   [class*="cart"] input,
   [class*="cart"] select,
   [class*="cart"] textarea {
@@ -575,6 +580,5 @@
   }
 }
 </style>
-
 </body>
 </html>
