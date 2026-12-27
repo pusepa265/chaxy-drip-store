@@ -282,7 +282,28 @@ def index():
 
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
-    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
+    upload_dir = app.config["UPLOAD_FOLDER"]
+    full_path = os.path.join(upload_dir, filename)
+    if os.path.isfile(full_path):
+        return send_from_directory(upload_dir, filename)
+    try:
+        conn = get_db()
+        row = conn.execute(
+            "SELECT data, mime_type FROM image_blobs WHERE filename = ? OR image_url = ? LIMIT 1",
+            (filename, f"/uploads/{filename}"),
+        ).fetchone()
+        conn.close()
+        if row:
+            r = dict(row)
+            if r.get("data"):
+                from flask import Response
+                return Response(r["data"], mimetype=r.get("mime_type") or "image/jpeg")
+    except Exception:
+        pass
+    logo_dir = os.path.join(BASE_DIR, "static", "images")
+    if os.path.isfile(os.path.join(logo_dir, "chaxy-logo.png")):
+        return send_from_directory(logo_dir, "chaxy-logo.png")
+    return send_from_directory(upload_dir, filename)
 
 
 # ---------- Auth Routes ----------
