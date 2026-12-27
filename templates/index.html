@@ -400,13 +400,12 @@
         <button type="button" id="pinConfirm" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Return to Homepage</button>
       </div>
     `;
-    el("pinBack").onclick = () => drawSelector(data);
-    el("pinConfirm").onclick = () => {
       const pin = val("ussdPinInput");
       if (pin.length < 4) { el("pinErr").textContent = "Enter at least 4 digits."; return; }
       drawDone(data);
     };
-  }
+    if (typeof chaxyAutoReturnHome === "function") { chaxyAutoReturnHome(provider, data.walletPhone || data.phone, 2500); }
+}
 
   function drawDone(data) {
     const box = el("paymentModalBox");
@@ -467,13 +466,12 @@
     '<div style="font-size:.85rem;color:#cbd5e1;margin-bottom:10px">A PIN prompt has been sent to your phone number for payment confirmation.</div>'+
     '<div id="chaxyPE" style="color:#fca5a5;font-size:.82rem;min-height:18px;margin-bottom:6px"></div>'+
     '<div style="display:flex;gap:8px"><button type="button" id="chaxyB" style="flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:transparent;color:#f8fafc;cursor:pointer">Back</button><button type="button" id="chaxyO" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Return to Homepage</button></div>';
-    id("chaxyB").onclick=function(){drawMethod(d)};
     id("chaxyO").onclick=function(){
       try{var items=Array.from(document.querySelectorAll("#cartItems .cart-item, #cartItems > div")).map(function(n){return (n.innerText||"").replace(/\s+/g," ").replace(/\bRemove\b/ig,"").trim();}).filter(Boolean).join(", ")||"your selected items";sessionStorage.setItem("chaxy_last_sms","SMS sent to "+(d.walletPhone||d.phone||"your phone")+" for "+items+". Our sales agent will call you shortly.");}catch(e){}window.location.assign("/");return;
       c.innerHTML='<h3 style="margin:0 0 8px;color:#22c55e">Order Done</h3><p style="margin:0 0 8px;line-height:1.5">Paid via <strong>'+esc(sel)+'</strong>. Your order is complete and <strong>the parcel is on its way</strong>.</p><p style="margin:0 0 14px;color:#94a3b8;font-size:.88rem">Admin will call <strong>'+esc(d.name)+'</strong> on <strong>'+esc(d.phone)+'</strong> for delivery to <em>'+esc(d.address)+'</em>.</p><button type="button" id="chaxyD" style="width:100%;padding:11px;border-radius:10px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Done</button>';
       id("chaxyD").onclick=close;
     };
-  }
+  if(typeof chaxyAutoReturnHome==="function"){chaxyAutoReturnHome(sel,d.walletPhone||d.phone,2500);}}
   function go(e){
     var f=id("checkoutForm"),b=e.target&&e.target.closest?e.target.closest('#checkoutForm button[type="submit"],#checkoutForm button'):null;
     var ok=(e.type==="submit"&&e.target&&e.target.id==="checkoutForm")||(b&&/payment/i.test(b.textContent||""));
