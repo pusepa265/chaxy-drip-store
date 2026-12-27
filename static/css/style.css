@@ -651,3 +651,52 @@ body[data-page="admin"] #cartDrawer,
     font-size: 7px !important;
   }
 }
+
+/* Stack MWK price and stock cleanly so neither clips across cards */
+#productGrid .product-card,
+.product-card {
+  overflow: hidden !important;
+}
+
+#productGrid .product-card .price,
+#productGrid .product-card .price-row,
+#productGrid .product-card .meta,
+#productGrid .product-card [class*="price"],
+#productGrid .product-card [class*="stock"],
+.product-card .price,
+.product-card .price-row,
+.product-card .meta,
+.product-card [class*="price"],
+.product-card [class*="stock"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px !important;
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+}
+
+#productGrid .product-card .price-row > *,
+.product-card .price-row > * {
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 767px) {
+  #productGrid .product-card .price,
+  #productGrid .product-card .price-row,
+  #productGrid .product-card .meta,
+  #productGrid .product-card [class*="price"],
+  #productGrid .product-card [class*="stock"],
+  .product-card .price,
+  .product-card .price-row,
+  .product-card .meta,
+  .product-card [class*="price"],
+  .product-card [class*="stock"] {
+    font-size: 8px !important;
+  }
+}
