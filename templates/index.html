@@ -916,5 +916,40 @@ footer{background:#0b0e13!important;border-top:1px solid #1e2736!important}
     }
   };
 })();
+</script><style id="chaxy-scroll-fix">
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+  scroll-behavior: auto !important;
+  position: static !important;
+}
+#chaxyTrackModal:not(.open),
+#chaxyPayPopup:not(.open) {
+  display: none !important;
+  pointer-events: none !important;
+}
+</style>
+<script id="chaxy-scroll-fix-js">
+(function () {
+  function unlockIfIdle() {
+    var trackOpen = document.querySelector('#chaxyTrackModal.open');
+    var payOpen = document.querySelector('#chaxyPayPopup.open');
+    var drawerOpen = document.querySelector('.cart-drawer.open, .drawer.open, #cartDrawer.open');
+    if (!trackOpen && !payOpen && !drawerOpen) {
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.overflowY = 'auto';
+      document.body.style.overflow = '';
+      document.body.style.overflowY = 'auto';
+      document.body.classList.remove('modal-open', 'no-scroll', 'overflow-hidden', 'locked');
+    }
+  }
+  window.addEventListener('load', unlockIfIdle);
+  window.addEventListener('wheel', unlockIfIdle, { passive: true });
+  window.addEventListener('touchmove', unlockIfIdle, { passive: true });
+  setInterval(unlockIfIdle, 1500);
+})();
 </script></body>
 </html>
