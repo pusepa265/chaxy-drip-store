@@ -172,14 +172,14 @@ def init_db():
                 purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
-            cur.execute("""
-        CREATE TABLE IF NOT EXISTS image_blobs (
-            filename TEXT PRIMARY KEY,
-            mime_type TEXT NOT NULL,
-            data BYTEA NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
+                    cur.execute("""
+            CREATE TABLE IF NOT EXISTS image_blobs (
+                filename TEXT PRIMARY KEY,
+                mime_type TEXT NOT NULL,
+                data BYTEA NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
 
     else:
         cur.execute(
