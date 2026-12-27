@@ -129,8 +129,46 @@ button:hover,.btn:hover,.add-to-cart:hover{background:#2b67ef!important}
 footer{background:#0b0e13!important;border-top:1px solid #1e2736!important}
 </style>
 <style id="chaxy-brand-header-polish">
-.brand .logo-img,.brand img{border-radius:999px!important;border:3px solid #22c55e!important;box-shadow:0 0 0 2px rgba(34,197,94,.22),0 0 14px rgba(34,197,94,.32)!important;padding:2px!important;background:#0b0e13!important;object-fit:cover!important}
-.brand h1,.brand .brand-title,.site-brand h1{font-size:clamp(1.65rem,2.5vw,2.45rem)!important;line-height:1.05!important;letter-spacing:.04em!important;background-image:repeating-linear-gradient(-38deg,rgba(31,87,214,.92) 0px,rgba(31,87,214,.92) 2px,transparent 2px,transparent 7px),linear-gradient(180deg,#ffffff 0%,#f5f7fa 46%,#93c5fd 74%,#2563eb 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 2px 0 rgba(15,23,42,.95)) drop-shadow(0 0 10px rgba(59,130,246,.22))!important}
+.brand .logo-img,
+.brand img {
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px !important;
+  min-height: 84px !important;
+  border-radius: 999px !important;
+  border: 3px solid #22c55e !important;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, .22), 0 0 16px rgba(34, 197, 94, .34) !important;
+  padding: 2px !important;
+  background: #0b0e13 !important;
+  object-fit: cover !important;
+}
+.brand h1,
+.brand .brand-title,
+.site-brand h1 {
+  font-size: clamp(2.1rem, 3.4vw, 3.15rem) !important;
+  line-height: 1.02 !important;
+  letter-spacing: .04em !important;
+  background-image: repeating-linear-gradient(-38deg, rgba(31, 87, 214, .92) 0px, rgba(31, 87, 214, .92) 2px, transparent 2px, transparent 7px), linear-gradient(180deg, #ffffff 0%, #f5f7fa 46%, #93c5fd 74%, #2563eb 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 2px 0 rgba(15, 23, 42, .95)) drop-shadow(0 0 12px rgba(59, 130, 246, .25)) !important;
+}
+@media (max-width: 640px) {
+  .brand .logo-img,
+  .brand img {
+    width: 66px !important;
+    height: 66px !important;
+    min-width: 66px !important;
+    min-height: 66px !important;
+  }
+  .brand h1,
+  .brand .brand-title,
+  .site-brand h1 {
+    font-size: clamp(1.55rem, 6.2vw, 2.1rem) !important;
+  }
+}
 </style>
 
 <style id="chaxy-header-actions-compact">
