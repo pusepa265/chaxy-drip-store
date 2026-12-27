@@ -202,6 +202,42 @@ header img[src*="chaxy-logo"] {
   box-shadow: 0 0 0 2px rgba(234, 179, 8, .28), 0 0 18px rgba(216, 150, 56, .48) !important;
 }
 </style>
+<style id="chaxy-gold-accents">
+/* Gold left border on product cards / windows */
+.product-card,
+.card,
+.item-card,
+.store-card,
+#catalogGrid > article,
+#catalogGrid > div,
+#productsGrid > article,
+#productsGrid > div,
+[class*="product"] .card,
+section#customerView .grid > div,
+section#customerView .cards > div {
+  border-left: 3px solid #eab308 !important;
+  box-shadow: -2px 0 12px rgba(216, 150, 56, .22), 0 10px 24px rgba(0, 0, 0, .35) !important;
+}
+
+/* Gold ring encircling Track Order and Cart buttons */
+header #chaxyTrackBtn,
+header .tab-btn,
+header .cart-btn,
+header [id*="cartBtn"],
+header [class*="cart-btn"] {
+  border: 2px solid #eab308 !important;
+  box-shadow: 0 0 0 2px rgba(216, 150, 56, .35), 0 0 14px rgba(234, 179, 8, .28) !important;
+}
+
+header #chaxyTrackBtn:hover,
+header .tab-btn:hover,
+header .cart-btn:hover,
+header [id*="cartBtn"]:hover,
+header [class*="cart-btn"]:hover {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, .42), 0 0 18px rgba(234, 179, 8, .4) !important;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
