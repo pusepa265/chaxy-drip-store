@@ -1011,5 +1011,175 @@ html, body {
   window.addEventListener('touchmove', unlockIfIdle, { passive: true });
   setInterval(unlockIfIdle, 1500);
 })();
-</script></body>
+</script><style id="chaxy-cart-cc-css">
+.chaxy-cart-cc-wrap{position:relative;flex:0 0 auto;display:inline-flex;align-items:center}
+.chaxy-cart-cc-native-hidden{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.chaxy-cart-cc-btn{height:42px;display:inline-flex;align-items:center;gap:7px;padding:0 10px;border-radius:10px;border:1px solid #334155;background:#0b1220!important;color:#f5f7fa!important;cursor:pointer;font-size:.92rem;font-weight:700;white-space:nowrap}
+.chaxy-cart-cc-btn img,.chaxy-cart-cc-opt img{width:20px;height:14px;object-fit:cover;border-radius:2px;display:block;flex:0 0 20px}
+.chaxy-cart-cc-menu{display:none;position:fixed;width:235px;max-height:240px;overflow-y:auto;background:#0b1220;border:1px solid #334155;border-radius:10px;box-shadow:0 16px 36px rgba(0,0,0,.72);z-index:200000;padding:4px}
+.chaxy-cart-cc-menu.open{display:block}
+.chaxy-cart-cc-opt{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border:none;border-radius:7px;background:transparent!important;color:#f5f7fa!important;cursor:pointer;text-align:left;font-size:.88rem}
+.chaxy-cart-cc-opt:hover,.chaxy-cart-cc-opt.active{background:#1e293b!important}
+.chaxy-cart-cc-dial{font-weight:700;color:#f8fafc}
+.chaxy-cart-cc-iso{margin-left:auto;font-size:.75rem;color:#94a3b8;text-transform:uppercase}
+</style>
+<script id="chaxy-cart-cc-js">
+(function(){
+  var DIAL_TO_ISO={
+    '+265':'mw','+27':'za','+260':'zm','+263':'zw','+258':'mz',
+    '+254':'ke','+255':'tz','+256':'ug','+250':'rw','+267':'bw',
+    '+264':'na','+234':'ng','+233':'gh','+44':'gb','+1':'us',
+    '+971':'ae','+91':'in','+86':'cn','+49':'de','+33':'fr'
+  };
+  var activeMenu=null, activeBtn=null;
+
+  function closeMenus(){
+    if(activeMenu) activeMenu.classList.remove('open');
+    activeMenu=null;
+    activeBtn=null;
+  }
+
+  function positionMenu(btn, menu){
+    var rect=btn.getBoundingClientRect();
+    var menuW=235;
+    var left=Math.max(8, Math.min(rect.left, window.innerWidth - menuW - 8));
+    var spaceBelow=window.innerHeight - rect.bottom;
+    menu.style.left=left+'px';
+    menu.style.width=menuW+'px';
+    if(spaceBelow < 250 && rect.top > 250){
+      menu.style.top='auto';
+      menu.style.bottom=(window.innerHeight - rect.top + 6)+'px';
+    }else{
+      menu.style.bottom='auto';
+      menu.style.top=(rect.bottom + 6)+'px';
+    }
+  }
+
+  function inferIso(opt){
+    var txt=(opt.textContent||'').trim();
+    var m=txt.match(/\+\d+/);
+    var dial=m?m[0]:(opt.value||'').trim();
+    if(dial && !dial.startsWith('+') && /^\d+$/.test(dial)) dial='+'+dial;
+    var attrIso=(opt.getAttribute('data-iso')||opt.getAttribute('data-flag')||'').trim().toLowerCase();
+    if(attrIso.length===2) return attrIso;
+    return DIAL_TO_ISO[dial] || 'un';
+  }
+
+  function upgradeSelect(sel){
+    if(!sel || sel.dataset.chaxyFlagUpgraded==='1') return;
+    var opts=Array.prototype.slice.call(sel.options||[]);
+    if(!opts.length) return;
+    var looksLikeDial=opts.some(function(o){ return /\+\d+/.test(o.textContent||o.value||''); });
+    if(!looksLikeDial) return;
+
+    sel.dataset.chaxyFlagUpgraded='1';
+    var wrap=document.createElement('span');
+    wrap.className='chaxy-cart-cc-wrap';
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add('chaxy-cart-cc-native-hidden');
+
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='chaxy-cart-cc-btn';
+    btn.setAttribute('aria-haspopup','listbox');
+
+    var flagImg=document.createElement('img');
+    var dialSpan=document.createElement('span');
+    dialSpan.className='chaxy-cart-cc-dial';
+    var caret=document.createElement('span');
+    caret.textContent='▾';
+    caret.style.fontSize='.75rem';
+    caret.style.color='#94a3b8';
+
+    btn.appendChild(flagImg);
+    btn.appendChild(dialSpan);
+    btn.appendChild(caret);
+    wrap.appendChild(btn);
+
+    var menu=document.createElement('div');
+    menu.className='chaxy-cart-cc-menu';
+    menu.setAttribute('role','listbox');
+    document.body.appendChild(menu);
+
+    var optionButtons=[];
+
+    function syncFromSelect(){
+      var cur=sel.options[sel.selectedIndex] || opts[0];
+      var iso=inferIso(cur);
+      var m=(cur.textContent||'').match(/\+\d+/);
+      var dial=m?m[0]:(cur.value||'').trim();
+      flagImg.src='https://flagcdn.com/w40/'+iso+'.png';
+      flagImg.alt=iso.toUpperCase();
+      dialSpan.textContent=dial || cur.textContent.trim();
+      optionButtons.forEach(function(ob, idx){
+        ob.classList.toggle('active', idx===sel.selectedIndex);
+      });
+    }
+
+    opts.forEach(function(opt, idx){
+      var iso=inferIso(opt);
+      var txt=(opt.textContent||'').trim();
+      var m=txt.match(/\+\d+/);
+      var dial=m?m[0]:(opt.value||'').trim();
+      var item=document.createElement('button');
+      item.type='button';
+      item.className='chaxy-cart-cc-opt';
+      item.setAttribute('role','option');
+      item.innerHTML='<img src="https://flagcdn.com/w40/'+iso+'.png" alt="'+iso.toUpperCase()+'">'
+        +'<span class="chaxy-cart-cc-dial">'+(dial||txt)+'</span>'
+        +'<span class="chaxy-cart-cc-iso">'+iso+'</span>';
+      item.onclick=function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        sel.selectedIndex=idx;
+        sel.value=opt.value;
+        sel.dispatchEvent(new Event('change',{bubbles:true}));
+        syncFromSelect();
+        closeMenus();
+      };
+      menu.appendChild(item);
+      optionButtons.push(item);
+    });
+
+    btn.onclick=function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      if(activeMenu===menu){ closeMenus(); return; }
+      closeMenus();
+      syncFromSelect();
+      positionMenu(btn, menu);
+      menu.classList.add('open');
+      activeMenu=menu;
+      activeBtn=btn;
+    };
+
+    sel.addEventListener('change', syncFromSelect);
+    syncFromSelect();
+  }
+
+  function scan(){
+    var selects=document.querySelectorAll('select');
+    for(var i=0;i<selects.length;i++){
+      upgradeSelect(selects[i]);
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    if(activeMenu && !activeMenu.contains(e.target) && (!activeBtn || !activeBtn.contains(e.target))){
+      closeMenus();
+    }
+  });
+  window.addEventListener('scroll', function(){ if(activeMenu && activeBtn) positionMenu(activeBtn, activeMenu); }, true);
+  window.addEventListener('resize', closeMenus);
+
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded', scan);
+  }else{
+    scan();
+  }
+  setTimeout(scan, 400);
+})();
+</script>
+</body>
 </html>
