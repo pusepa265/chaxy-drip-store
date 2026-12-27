@@ -172,6 +172,15 @@ def init_db():
                 purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+            cur.execute("""
+        CREATE TABLE IF NOT EXISTS image_blobs (
+            filename TEXT PRIMARY KEY,
+            mime_type TEXT NOT NULL,
+            data BYTEA NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     else:
         cur.execute(
             """
@@ -208,6 +217,15 @@ def init_db():
             )
             """
         )
+
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS image_blobs (
+            filename TEXT PRIMARY KEY,
+            mime_type TEXT NOT NULL,
+            data BLOB NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
 
     # Seed sample products only when table is empty
     count = _first_val(cur.execute("SELECT COUNT(*) FROM products").fetchone())
