@@ -607,3 +607,47 @@ body[data-page="admin"] #cartDrawer,
   font-size: 8px !important;
   border-radius: 4px !important;
 }
+
+/* Compact MWK price & stock row inside product cards */
+#productGrid .product-card .price,
+#productGrid .product-card .price-row,
+#productGrid .product-card .meta,
+#productGrid .product-card [class*="price"],
+#productGrid .product-card [class*="stock"],
+.product-card .price,
+.product-card .price-row,
+.product-card .meta,
+.product-card [class*="price"],
+.product-card [class*="stock"] {
+  font-size: 8.5px !important;
+  line-height: 1.15 !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  gap: 3px !important;
+}
+
+#productGrid .product-card span,
+.product-card span {
+  font-size: 8px !important;
+  line-height: 1.15 !important;
+}
+
+@media (max-width: 767px) {
+  #productGrid .product-card .price,
+  #productGrid .product-card .price-row,
+  #productGrid .product-card .meta,
+  #productGrid .product-card [class*="price"],
+  #productGrid .product-card [class*="stock"],
+  .product-card .price,
+  .product-card .price-row,
+  .product-card .meta,
+  .product-card [class*="price"],
+  .product-card [class*="stock"] {
+    font-size: 7.5px !important;
+  }
+
+  #productGrid .product-card span,
+  .product-card span {
+    font-size: 7px !important;
+  }
+}
