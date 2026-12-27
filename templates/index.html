@@ -396,8 +396,7 @@
       <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">A PIN prompt has been sent to your phone number for payment confirmation.</div>
       <div id="pinErr" style="color:#fca5a5;font-size:13px;margin-bottom:8px;"></div>
       <div style="display:flex;gap:8px;">
-        <button type="button" id="pinBack" style="flex:1;padding:10px;border-radius:8px;border:1px solid #26334d;background:transparent;color:#f8fafc;cursor:pointer;">Back</button>
-        <button type="button" id="pinConfirm" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Return to Homepage</button>
+    <div style="padding:10px;border-radius:8px;background:#162033;color:#f5b301;font-weight:700;font-size:13px;text-align:center;">Confirm PIN on your handset — returning to homepage shortly...</div>
       </div>
     `;
       const pin = val("ussdPinInput");
@@ -465,7 +464,7 @@
     c.innerHTML='<h3 style="margin:0 0 8px">'+esc(sel)+' PIN Prompt</h3><div style="background:#020617;border:1px solid #f5b301;border-radius:10px;padding:12px;margin-bottom:12px;font-size:.9rem"><div style="color:#94a3b8">Prompt sent to <strong>'+esc(d.walletPhone)+'</strong></div><div style="margin-top:4px">Enter your PIN to confirm payment.</div></div>'+
     '<div style="font-size:.85rem;color:#cbd5e1;margin-bottom:10px">A PIN prompt has been sent to your phone number for payment confirmation.</div>'+
     '<div id="chaxyPE" style="color:#fca5a5;font-size:.82rem;min-height:18px;margin-bottom:6px"></div>'+
-    '<div style="display:flex;gap:8px"><button type="button" id="chaxyB" style="flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:transparent;color:#f8fafc;cursor:pointer">Back</button><button type="button" id="chaxyO" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Return to Homepage</button></div>';
+    "<div style=\"padding:10px;border-radius:8px;background:#1e293b;color:#f5b301;font-weight:800;font-size:.88rem;text-align:center\">Confirm PIN on your handset — returning to homepage shortly...</div>"
     id("chaxyO").onclick=function(){
       try{var items=Array.from(document.querySelectorAll("#cartItems .cart-item, #cartItems > div")).map(function(n){return (n.innerText||"").replace(/\s+/g," ").replace(/\bRemove\b/ig,"").trim();}).filter(Boolean).join(", ")||"your selected items";sessionStorage.setItem("chaxy_last_sms","SMS sent to "+(d.walletPhone||d.phone||"your phone")+" for "+items+". Our sales agent will call you shortly.");}catch(e){}window.location.assign("/");return;
       c.innerHTML='<h3 style="margin:0 0 8px;color:#22c55e">Order Done</h3><p style="margin:0 0 8px;line-height:1.5">Paid via <strong>'+esc(sel)+'</strong>. Your order is complete and <strong>the parcel is on its way</strong>.</p><p style="margin:0 0 14px;color:#94a3b8;font-size:.88rem">Admin will call <strong>'+esc(d.name)+'</strong> on <strong>'+esc(d.phone)+'</strong> for delivery to <em>'+esc(d.address)+'</em>.</p><button type="button" id="chaxyD" style="width:100%;padding:11px;border-radius:10px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Done</button>';
