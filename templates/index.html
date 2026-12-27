@@ -238,6 +238,51 @@ header [class*="cart-btn"]:hover {
   box-shadow: 0 0 0 3px rgba(250, 204, 21, .42), 0 0 18px rgba(234, 179, 8, .4) !important;
 }
 </style>
+<style id="chaxy-blaka-gold-title">
+.brand h1,
+.brand .brand-title,
+.site-brand h1 {
+  font-family: "Blaka", system-ui, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: clamp(2.25rem, 3.7vw, 3.45rem) !important;
+  line-height: 1.02 !important;
+  letter-spacing: .04em !important;
+  background-image:
+    repeating-linear-gradient(
+      -38deg,
+      rgba(120, 53, 15, .72) 0px,
+      rgba(120, 53, 15, .72) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      38deg,
+      rgba(254, 240, 138, .26) 0px,
+      rgba(254, 240, 138, .26) 1.5px,
+      transparent 1.5px,
+      transparent 9px
+    ),
+    linear-gradient(
+      180deg,
+      #fef08a 0%,
+      #facc15 38%,
+      #eab308 70%,
+      #b45309 100%
+    ) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 2px 0 rgba(15, 23, 42, .95)) drop-shadow(0 0 14px rgba(234, 179, 8, .35)) !important;
+}
+@media (max-width: 640px) {
+  .brand h1,
+  .brand .brand-title,
+  .site-brand h1 {
+    font-size: clamp(1.65rem, 6.8vw, 2.3rem) !important;
+  }
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
