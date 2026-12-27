@@ -133,6 +133,28 @@ footer{background:#0b0e13!important;border-top:1px solid #1e2736!important}
 .brand h1,.brand .brand-title,.site-brand h1{font-size:clamp(1.65rem,2.5vw,2.45rem)!important;line-height:1.05!important;letter-spacing:.04em!important;background-image:repeating-linear-gradient(-38deg,rgba(31,87,214,.92) 0px,rgba(31,87,214,.92) 2px,transparent 2px,transparent 7px),linear-gradient(180deg,#ffffff 0%,#f5f7fa 46%,#93c5fd 74%,#2563eb 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 2px 0 rgba(15,23,42,.95)) drop-shadow(0 0 10px rgba(59,130,246,.22))!important}
 </style>
 
+<style id="chaxy-header-actions-compact">
+header .tab-btn,
+header .cart-btn,
+header #chaxyTrackBtn,
+header [id*="cartBtn"],
+header [class*="cart-btn"] {
+  padding: 6px 11px !important;
+  font-size: 0.82rem !important;
+  line-height: 1.15 !important;
+  border-radius: 9px !important;
+  gap: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+}
+#chaxyTrackBtn .chaxy-track-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  display: block;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
@@ -145,7 +167,7 @@ footer{background:#0b0e13!important;border-top:1px solid #1e2736!important}
     </div>
 
     <nav class="nav-tabs">
-      <button type="button" id="chaxyTrackBtn" class="tab-btn active">Track Order</button>
+      <button type="button" id="chaxyTrackBtn" class="tab-btn active"><svg class="chaxy-track-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#93c5fd" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Track Order</span></button>
       
       <button class="cart-btn" id="openCartBtn" type="button"><img src="{{ url_for('static', filename='images/cart.webp') }}" alt="Cart" class="cart-icon"><span>Cart (<span id="cartCount">0</span>)</span></button>
     </nav>
