@@ -334,51 +334,45 @@
     };
   }
 
-  function drawPinPrompt(data) {
-    const box = el("paymentModalBox");
-    box.innerHTML = `
-      <h3 style="margin:0 0 6px;">${esc(provider)} PIN Prompt</h3>
-      <div style="background:#050811;border:1px solid #f5b301;border-radius:8px;padding:12px;margin-bottom:12px;">
-        <div style="color:#94a3b8;font-size:13px;">Prompt sent to <strong>${esc(data.walletPhone)}</strong></div>
-        <div style="margin-top:6px;font-size:14px;">Enter your PIN to authorize payment for CHAXY Streetwear.</div>
-      </div>
-      <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">A PIN prompt has been sent to your phone number for payment confirmation.</div>
-      <div id="pinErr" style="color:#fca5a5;font-size:13px;margin-bottom:8px;"></div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" id="pinBack" style="flex:1;padding:10px;border-radius:8px;border:1px solid #26334d;background:transparent;color:#f8fafc;cursor:pointer;">Back</button>
-        <button type="button" id="pinConfirm" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Confirm Payment</button>
-      </div>
-    `;
-    el("pinBack").onclick = () => drawSelector(data);
-    el("pinConfirm").onclick = () => {
-      const pin = val("ussdPinInput");
-      if (pin.length < 4) { el("pinErr").textContent = "Enter at least 4 digits."; return; }
-      drawDone(data);
-    };
-  }
+  
+function chaxySaveHomeSms(provider, phone) {
+  const rows = [];
+  document.querySelectorAll('#cartItems .cart-item, #cartItems > div, [id*="cartItem"]').forEach((el) => {
+    const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+    if (!t || /cart is empty/i.test(t)) return;
+    const cleaned = t.replace(/\bRemove\b/ig, '').trim();
+    if (cleaned && !rows.includes(cleaned)) rows.push(cleaned);
+  });
+  const items = rows.length ? rows.join(', ') : 'your selected items';
+  const msg = `SMS sent to ${phone || 'your phone number'}: Thank you for your ${provider} order (${items}). Our sales agent will call you shortly to confirm delivery.`;
+  try { sessionStorage.setItem('chaxy_last_sms', msg); } catch (e) {}
+  return msg;
+}
+function chaxyGoHome(provider, phone) {
+  chaxySaveHomeSms(provider, phone);
+  try {
+    const drawer = document.getElementById('cartDrawer');
+    if (drawer) drawer.classList.add('hidden');
+  } catch (e) {}
+  window.location.assign('/');
+}
 
-  function drawDone(data) {
-    const box = el("paymentModalBox");
-    box.innerHTML = `
-      <h3 style="margin:0 0 8px;color:#22c55e;">Order Done</h3>
-      <p style="margin:0 0 8px;line-height:1.5;">Payment via <strong>${esc(provider)}</strong> is confirmed. Your order is done and <strong>the parcel is on its way</strong>.</p>
-      <p style="margin:0 0 14px;color:#94a3b8;font-size:14px;">Admin will call <strong>${esc(data.name)}</strong> on <strong>${esc(data.phone)}</strong> regarding delivery to <em>${esc(data.address)}</em>.</p>
-      <button type="button" id="pmDone" style="width:100%;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Done</button>
-    `;
-    el("pmDone").onclick = closeModal;
-  }
-
-  window.renderPaymentStep = function () {
-    const data = {
-      name: val("fullName") || "Customer",
-      phone: val("phoneNumber") || "",
-      address: val("deliveryAddress") || ""
-    };
-    const modal = el("paymentModal");
-    if (!modal) return;
-    drawSelector(data);
-    modal.style.display = "flex";
-  };
+function drawPinPrompt(data) {
+  const box = el("paymentModalBox");
+  const phone = esc(data.walletPhone || data.phone || "");
+  box.innerHTML = `
+    <h3 style="margin:0 0 6px;">${esc(provider)} PIN Prompt</h3>
+    <div style="background:#050811;border:1px solid #f5b301;border-radius:8px;padding:12px;margin-bottom:12px;">
+      <div style="color:#94a3b8;font-size:13px;">Prompt sent to <strong>${phone}</strong></div>
+      <div style="margin-top:6px;font-size:14px;">A PIN prompt has been sent to your phone number for payment confirmation. Once you confirm your PIN on your handset, you will be returned to the homepage and receive an SMS with your purchased items and sales-agent callback details.</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="pinBack" style="flex:1;padding:10px;border-radius:8px;border:1px solid #26334d;background:transparent;color:#f8fafc;cursor:pointer;">Back</button>
+      <button type="button" id="pinHome" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#111827;font-weight:700;cursor:pointer;">Return to Homepage</button>
+    </div>
+  `;
+  el("pinBack").onclick = () => drawSelector(data);
+  el("pinHome").onclick = () => chaxyGoHome(provider, data.walletPhone || data.phone);
 })();
 </script>
 
@@ -411,26 +405,11 @@
     id("chaxyS").onclick=function(){var w=(id("chaxyW").value||"").trim();if(!w){id("chaxyE").textContent="Enter phone number.";return}d.walletPhone=w;drawPin(d)};
   }
   function drawPin(d){
-    var c=id("chaxyPayCard");
-    c.innerHTML='<h3 style="margin:0 0 8px">'+esc(sel)+' PIN Prompt</h3><div style="background:#020617;border:1px solid #f5b301;border-radius:10px;padding:12px;margin-bottom:12px;font-size:.9rem"><div style="color:#94a3b8">Prompt sent to <strong>'+esc(d.walletPhone)+'</strong></div><div style="margin-top:4px">Enter your PIN to confirm payment.</div></div>'+
-    '<div style="font-size:.85rem;color:#cbd5e1;margin-bottom:10px">A PIN prompt has been sent to your phone number for payment confirmation.</div>'+
-    '<div id="chaxyPE" style="color:#fca5a5;font-size:.82rem;min-height:18px;margin-bottom:6px"></div>'+
-    '<div style="display:flex;gap:8px"><button type="button" id="chaxyB" style="flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:transparent;color:#f8fafc;cursor:pointer">Back</button><button type="button" id="chaxyO" style="flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Confirm Payment</button></div>';
-    id("chaxyB").onclick=function(){drawMethod(d)};
-    id("chaxyO").onclick=function(){
-      var items=Array.from(document.querySelectorAll("#cartItems .cart-item, #cartItems > div")).map(function(n){return (n.innerText||"").replace(/\s+/g," ").replace(/\bRemove\b/ig,"").trim();}).filter(Boolean).join(", ")||"your selected items";
-      c.innerHTML='<h3 style="margin:0 0 8px;color:#22c55e">Order Done</h3><p style="margin:0 0 8px;line-height:1.5">Paid via <strong>'+esc(sel)+'</strong>. SMS sent to <strong>"+esc(d.walletPhone||d.phone)+"</strong> for <strong>"+esc(items)+"</strong>. Our sales agent will call you shortly to confirm delivery.</p><p style="margin:0 0 14px;color:#94a3b8;font-size:.88rem">Admin will call <strong>'+esc(d.name)+'</strong> on <strong>'+esc(d.phone)+'</strong> for delivery to <em>'+esc(d.address)+'</em>.</p><button type="button" id="chaxyD" style="width:100%;padding:11px;border-radius:10px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer">Done</button>';
-      id("chaxyD").onclick=close;
-    };
-  }
-  function go(e){
-    var f=id("checkoutForm"),b=e.target&&e.target.closest?e.target.closest('#checkoutForm button[type="submit"],#checkoutForm button'):null;
-    var ok=(e.type==="submit"&&e.target&&e.target.id==="checkoutForm")||(b&&/payment/i.test(b.textContent||""));
-    if(!ok)return;e.preventDefault();e.stopImmediatePropagation();
-    var d=data();if(!d.name||!d.phone||!d.address){if(f&&f.reportValidity)f.reportValidity();return}
-    var pop=id("chaxyPayPopup");if(!pop)return;drawMethod(d);pop.classList.add("open");
-  }
-  document.addEventListener("click",go,true);document.addEventListener("submit",go,true);
+  var c=id("chaxyPayCard");
+  var phone=esc(d.walletPhone||d.phone||"");
+  c.innerHTML="<h3 style=\"margin:0 0 8px\">"+esc(sel)+" PIN Prompt</h3><div style=\"background:#020617;border:1px solid #f5b301;border-radius:10px;padding:12px;margin-bottom:12px;font-size:.9rem\"><div style=\"color:#94a3b8\">Prompt sent to <strong>"+phone+"</strong></div><div style=\"margin-top:4px\">A PIN prompt has been sent to your phone number for payment confirmation. Once you confirm your PIN on your handset, you will be returned to the homepage and receive an SMS with your purchased items and sales-agent callback details.</div></div><div style=\"display:flex;gap:8px\"><button type=\"button\" id=\"chaxyB\" style=\"flex:1;padding:10px;border-radius:8px;border:1px solid #334155;background:transparent;color:#f8fafc;cursor:pointer\">Back</button><button type=\"button\" id=\"chaxyH\" style=\"flex:2;padding:10px;border-radius:8px;border:none;background:#f5b301;color:#0f172a;font-weight:800;cursor:pointer\">Return to Homepage</button></div>";
+  id("chaxyB").onclick=function(){drawMethod(d);};
+  id("chaxyH").onclick=function(){chaxyGoHome(sel,d.walletPhone||d.phone);};
 })();
 </script>
 <footer id="about-us" class="info-section" style="width:100%;box-sizing:border-box;background:#19345e;color:#e2e8f0;padding:44px 28px 24px;font-family:inherit;">
