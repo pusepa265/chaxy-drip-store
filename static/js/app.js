@@ -89,7 +89,6 @@ function addToCart(productId) {
     cart.push({ product_id: prod.id, name: prod.name, price: prod.price, quantity: 1 });
   }
   renderCart();
-  document.getElementById("cartDrawer").classList.remove("hidden");
 }
 
 function renderCart() {
