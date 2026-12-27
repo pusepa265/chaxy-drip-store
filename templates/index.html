@@ -113,6 +113,10 @@
   white-space: nowrap;
 }
 </style>
+<style id="chaxy-card-polish">
+#productGrid .product-card img,#productGrid .card img,#productGrid article img,#productGrid > div img{width:100%!important;height:auto!important;aspect-ratio:4/3!important;min-height:190px!important;max-height:260px!important;object-fit:contain!important;object-position:center!important;background:#0d131d!important;padding:6px!important;border-radius:10px!important;display:block!important}
+#productGrid .price,#productGrid .product-price,#productGrid [class*="price"]{font-size:clamp(1rem,1.25vw,1.25rem)!important;font-weight:800!important;line-height:1.25!important;letter-spacing:.01em!important}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
