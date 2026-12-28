@@ -34,6 +34,9 @@ CATEGORIES = [
 ]
 
 app = Flask(__name__)
+
+from payment_paychangu import pay_bp
+app.register_blueprint(pay_bp)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-chaxy-secret-key")
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB
