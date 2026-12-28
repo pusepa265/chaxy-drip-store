@@ -387,6 +387,93 @@ header [class*="cart-btn"]:hover {
   box-shadow: 0 18px 42px rgba(0, 0, 0, .65) !important;
 }
 </style>
+<style id="chaxy-admin-portal-contrast">
+/* Brighten faded headings, labels, rows, and inputs inside the Admin Portal */
+#adminView,
+.admin-portal,
+.admin-panel,
+[id*="adminView"],
+[id*="adminPortal"],
+[class*="admin-view"],
+[class*="admin-panel"] {
+  color: #e2e8f0 !important;
+}
+
+#adminView h1, #adminView h2, #adminView h3, #adminView h4,
+.admin-portal h1, .admin-portal h2, .admin-portal h3, .admin-portal h4,
+[id*="adminView"] h2, [id*="adminView"] h3 {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+}
+
+#adminView label,
+[id*="adminView"] label,
+.admin-panel label {
+  color: #e2e8f0 !important;
+  opacity: 1 !important;
+}
+
+#adminView input,
+#adminView select,
+#adminView textarea,
+[id*="adminView"] input,
+[id*="adminView"] select,
+[id*="adminView"] textarea {
+  color: #f8fafc !important;
+  background-color: #162032 !important;
+  border-color: rgba(148, 163, 184, .38) !important;
+  opacity: 1 !important;
+}
+
+#adminView input::placeholder,
+#adminView textarea::placeholder,
+[id*="adminView"] input::placeholder,
+[id*="adminView"] textarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+/* Table headers: swap yellow for a refined warm ivory/gold tint matching the store */
+#adminView th,
+[id*="adminView"] th,
+.admin-panel th,
+table thead th {
+  color: #f3e5ab !important;
+  opacity: 1 !important;
+}
+
+/* Table body cells: brighten CAPS, PANTS, SANDALS, SNEAKERS, counts, and MWK values */
+#adminView td,
+[id*="adminView"] td,
+.admin-panel td,
+table tbody td {
+  color: #e2e8f0 !important;
+  opacity: 1 !important;
+}
+
+/* Replace harsh yellow text accents inside admin cards with clean sky/ice or warm champagne */
+#adminView [style*="color: #eab308"],
+#adminView [style*="color:#eab308"],
+#adminView [style*="color: #facc15"],
+#adminView [style*="color:#facc15"],
+#adminView [style*="color: yellow"],
+#adminView [style*="color:yellow"],
+[id*="adminView"] .text-yellow-400,
+[id*="adminView"] .text-yellow-500,
+[id*="adminView"] .text-amber-400,
+[id*="adminView"] .text-amber-500 {
+  color: #93c5fd !important;
+}
+
+/* Keep the Upload & Publish to Store button legible */
+#adminView button[type="submit"],
+[id*="adminView"] button[type="submit"] {
+  color: #f8fafc !important;
+  background: #1e293b !important;
+  border: 1px solid rgba(243, 229, 171, .45) !important;
+  opacity: 1 !important;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
