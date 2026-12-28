@@ -2179,7 +2179,7 @@ html, body {
   var AIRTEL_PLACEHOLDER = 'eg: 990 150 652';
   var TNM_PLACEHOLDER = 'eg: 880 100 100';
   var applying = false;
-  var lastAutoProvider = null;
+  var manualOverride = null;
 
   function normalizeDigits(val) {
     return (val || '').replace(/\D/g, '');
@@ -2199,7 +2199,7 @@ html, body {
       if (el && list.indexOf(el) === -1) list.push(el);
     }
     var extra = document.querySelectorAll(
-      '#paymentModalBox input[type="tel"], .cart-drawer input[type="tel"], [class*="drawer"] input[type="tel"]'
+      '#paymentModalBox input[type="tel"], #paymentModalBox input[type="text"], .cart-drawer input[type="tel"]'
     );
     for (var j = 0; j < extra.length; j++) {
       if (list.indexOf(extra[j]) === -1) list.push(extra[j]);
@@ -2212,7 +2212,7 @@ html, body {
     var btns = box.querySelectorAll('button, [role="button"]');
     var re = provider === 'tnm' ? /tnm|mpamba/i : /airtel/i;
     for (var i = 0; i < btns.length; i++) {
-      var txt = (btns[i].textContent || '').trim();
+      var txt = (btns[i].textContent || '').replace(/\s+/g, ' ').trim();
       if (/continue with/i.test(txt)) continue;
       if (re.test(txt)) return btns[i];
     }
@@ -2229,48 +2229,54 @@ html, body {
     return null;
   }
 
-  function syncProvider(forceProvider) {
-    if (applying) return;
-    applying = true;
+  function setContinueButtonText(btn, provider) {
+    if (!btn) return;
+    var desired = provider === 'tnm' ? 'Continue with TNM Mpamba' : 'Continue with Airtel Money';
+    var current = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    if (current !== desired) {
+      btn.textContent = desired;
+    }
+    btn.dataset.provider = provider === 'tnm' ? 'TNM Mpamba' : 'Airtel Money';
+  }
 
+  function syncProvider() {
+    if (applying) return;
+    var box = document.getElementById('paymentModalBox');
+    if (!box) return;
+
+    applying = true;
     try {
       var inputs = findPhoneInputs();
-      var combinedDigits = '';
+      var digits = '';
       for (var i = 0; i < inputs.length; i++) {
         var d = normalizeDigits(inputs[i].value);
         if (d) {
-          combinedDigits = d;
+          digits = d;
           break;
         }
       }
 
-      var provider = forceProvider || detectByPrefix(combinedDigits);
+      var prefixProvider = detectByPrefix(digits);
+      var provider = prefixProvider || manualOverride;
       if (!provider) return;
 
-      var targetBtn = findProviderButton(provider);
-      if (targetBtn && lastAutoProvider !== provider) {
-        targetBtn.click();
-      }
+      var tnmBtn = findProviderButton('tnm');
+      var airtelBtn = findProviderButton('airtel');
+      if (tnmBtn) tnmBtn.classList.toggle('active', provider === 'tnm');
+      if (airtelBtn) airtelBtn.classList.toggle('active', provider === 'airtel');
 
       var continueBtn = findContinueButton();
-      if (continueBtn) {
-        var desiredText = provider === 'tnm' ? 'Continue with TNM Mpamba' : 'Continue with Airtel Money';
-        if ((continueBtn.textContent || '').replace(/\s+/g, ' ').trim() !== desiredText) {
-          continueBtn.textContent = desiredText;
-        }
-      }
+      setContinueButtonText(continueBtn, provider);
 
+      var desiredPh = provider === 'tnm' ? TNM_PLACEHOLDER : AIRTEL_PLACEHOLDER;
       for (var k = 0; k < inputs.length; k++) {
-        var desiredPh = provider === 'tnm' ? TNM_PLACEHOLDER : AIRTEL_PLACEHOLDER;
         if (inputs[k].placeholder !== desiredPh) {
           inputs[k].placeholder = desiredPh;
           inputs[k].setAttribute('placeholder', desiredPh);
         }
       }
-
-      lastAutoProvider = provider;
     } finally {
-      setTimeout(function () { applying = false; }, 60);
+      setTimeout(function () { applying = false; }, 40);
     }
   }
 
@@ -2278,27 +2284,31 @@ html, body {
     var el = e.target;
     if (!el || el.tagName !== 'INPUT') return;
     if (el.type === 'tel' || /phone|wallet|chaxyW/i.test(el.id || '') || /phone/i.test(el.name || '')) {
-      lastAutoProvider = null;
-      syncProvider(null);
+      manualOverride = null;
+      syncProvider();
     }
   }, true);
 
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('button, [role="button"]');
-    if (!btn) return;
-    var txt = (btn.textContent || '').trim();
-    if (/continue to payment method/i.test(txt)) {
-      lastAutoProvider = null;
-      setTimeout(function () { syncProvider(null); }, 120);
-      setTimeout(function () { syncProvider(null); }, 350);
+    if (btn) {
+      var txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/tnm|mpamba/i.test(txt) && !/continue with/i.test(txt)) {
+        manualOverride = 'tnm';
+      } else if (/airtel/i.test(txt) && !/continue with/i.test(txt)) {
+        manualOverride = 'airtel';
+      }
     }
+    setTimeout(syncProvider, 0);
+    setTimeout(syncProvider, 120);
+    setTimeout(syncProvider, 350);
   }, true);
 
   setInterval(function () {
     if (document.getElementById('paymentModalBox')) {
-      syncProvider(null);
+      syncProvider();
     }
-  }, 500);
+  }, 250);
 })();
 </script>
 </body>
