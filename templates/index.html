@@ -2174,5 +2174,132 @@ html, body {
   });
 })();
 </script>
+<script id="chaxy-auto-provider-js">
+(function () {
+  var AIRTEL_PLACEHOLDER = 'eg: 990 150 652';
+  var TNM_PLACEHOLDER = 'eg: 880 100 100';
+  var applying = false;
+  var lastAutoProvider = null;
+
+  function normalizeDigits(val) {
+    return (val || '').replace(/\D/g, '');
+  }
+
+  function detectByPrefix(digits) {
+    if (/^(265)?88/.test(digits)) return 'tnm';
+    if (/^(265)?99/.test(digits)) return 'airtel';
+    return null;
+  }
+
+  function findPhoneInputs() {
+    var list = [];
+    var ids = ['chaxyW', 'walletPhoneInput'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && list.indexOf(el) === -1) list.push(el);
+    }
+    var extra = document.querySelectorAll(
+      '#paymentModalBox input[type="tel"], .cart-drawer input[type="tel"], [class*="drawer"] input[type="tel"]'
+    );
+    for (var j = 0; j < extra.length; j++) {
+      if (list.indexOf(extra[j]) === -1) list.push(extra[j]);
+    }
+    return list;
+  }
+
+  function findProviderButton(provider) {
+    var box = document.getElementById('paymentModalBox') || document.body;
+    var btns = box.querySelectorAll('button, [role="button"]');
+    var re = provider === 'tnm' ? /tnm|mpamba/i : /airtel/i;
+    for (var i = 0; i < btns.length; i++) {
+      var txt = (btns[i].textContent || '').trim();
+      if (/continue with/i.test(txt)) continue;
+      if (re.test(txt)) return btns[i];
+    }
+    return null;
+  }
+
+  function findContinueButton() {
+    var box = document.getElementById('paymentModalBox') || document.body;
+    var btns = box.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var txt = (btns[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (/continue with/i.test(txt)) return btns[i];
+    }
+    return null;
+  }
+
+  function syncProvider(forceProvider) {
+    if (applying) return;
+    applying = true;
+
+    try {
+      var inputs = findPhoneInputs();
+      var combinedDigits = '';
+      for (var i = 0; i < inputs.length; i++) {
+        var d = normalizeDigits(inputs[i].value);
+        if (d) {
+          combinedDigits = d;
+          break;
+        }
+      }
+
+      var provider = forceProvider || detectByPrefix(combinedDigits);
+      if (!provider) return;
+
+      var targetBtn = findProviderButton(provider);
+      if (targetBtn && lastAutoProvider !== provider) {
+        targetBtn.click();
+      }
+
+      var continueBtn = findContinueButton();
+      if (continueBtn) {
+        var desiredText = provider === 'tnm' ? 'Continue with TNM Mpamba' : 'Continue with Airtel Money';
+        if ((continueBtn.textContent || '').replace(/\s+/g, ' ').trim() !== desiredText) {
+          continueBtn.textContent = desiredText;
+        }
+      }
+
+      for (var k = 0; k < inputs.length; k++) {
+        var desiredPh = provider === 'tnm' ? TNM_PLACEHOLDER : AIRTEL_PLACEHOLDER;
+        if (inputs[k].placeholder !== desiredPh) {
+          inputs[k].placeholder = desiredPh;
+          inputs[k].setAttribute('placeholder', desiredPh);
+        }
+      }
+
+      lastAutoProvider = provider;
+    } finally {
+      setTimeout(function () { applying = false; }, 60);
+    }
+  }
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+    if (el.type === 'tel' || /phone|wallet|chaxyW/i.test(el.id || '') || /phone/i.test(el.name || '')) {
+      lastAutoProvider = null;
+      syncProvider(null);
+    }
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('button, [role="button"]');
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (/continue to payment method/i.test(txt)) {
+      lastAutoProvider = null;
+      setTimeout(function () { syncProvider(null); }, 120);
+      setTimeout(function () { syncProvider(null); }, 350);
+    }
+  }, true);
+
+  setInterval(function () {
+    if (document.getElementById('paymentModalBox')) {
+      syncProvider(null);
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
