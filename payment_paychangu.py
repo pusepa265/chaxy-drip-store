@@ -13,6 +13,22 @@ TNM_MPAMBA_REF_ID = "27494cb5-ba9e-437f-a114-4e7a7686bcca"
 AIRTEL_MONEY_REF_ID = "20be6c20-adeb-4b5b-a7ba-0769820df4fb"
 
 
+def _paychangu_mode() -> str:
+    mode = (os.environ.get("PAYCHANGU_ENV") or "test").strip().lower()
+    return "live" if mode == "live" else "test"
+
+
+def _secret_key() -> str:
+    mode = _paychangu_mode()
+    if mode == "test":
+        return (
+            os.environ.get("PAYCHANGU_TEST_SECRET_KEY")
+            or os.environ.get("PAYCHANGU_SECRET_KEY")
+            or ""
+        ).strip()
+    return (os.environ.get("PAYCHANGU_SECRET_KEY") or "").strip()
+
+
 def _normalize_msisdn(mobile: str) -> str:
     digits = "".join(ch for ch in (mobile or "") if ch.isdigit())
     if digits.startswith("265"):
@@ -26,12 +42,12 @@ def _operator_ref(provider: str, mobile: str) -> str:
     p = (provider or "").strip().lower()
     norm = _normalize_msisdn(mobile)
     if "tnm" in p or "mpamba" in p or norm.startswith("26588"):
-        return os.environ.get("PAYCHANGU_TNM_REF_ID", TNM_MPAMBA_REF_ID)
-    return os.environ.get("PAYCHANGU_AIRTEL_REF_ID", AIRTEL_MONEY_REF_ID)
+        return os.environ.get("PAYCHANGU_TNM_REF_ID", TNM_MPAMBA_REF_ID).strip()
+    return os.environ.get("PAYCHANGU_AIRTEL_REF_ID", AIRTEL_MONEY_REF_ID).strip()
 
 
 def _headers() -> dict:
-    key = os.environ.get("PAYCHANGU_SECRET_KEY", "").strip()
+    key = _secret_key()
     return {
         "Authorization": f"Bearer {key}",
         "Accept": "application/json",
@@ -40,9 +56,10 @@ def _headers() -> dict:
 
 
 def _valid_webhook_signature(raw_body: bytes, data_obj: dict, sig_header: str) -> bool:
-    secret = os.environ.get("PAYCHANGU_WEBHOOK_SECRET", "").strip()
+    secret = (os.environ.get("PAYCHANGU_WEBHOOK_SECRET") or "").strip()
     if not secret:
-        return True
+        # Allow unsigned local/sandbox webhook simulations only when no secret is configured
+        return _paychangu_mode() == "test"
     if not sig_header:
         return False
     candidates = [raw_body]
@@ -57,8 +74,11 @@ def _valid_webhook_signature(raw_body: bytes, data_obj: dict, sig_header: str) -
 
 @pay_bp.post("/api/payments/initialize")
 def initialize_payment():
-    if not os.environ.get("PAYCHANGU_SECRET_KEY", "").strip():
-        return jsonify({"error": "PAYCHANGU_SECRET_KEY is not configured on server"}), 500
+    if not _secret_key():
+        return jsonify({
+            "error": "PayChangu secret key is not configured",
+            "mode": _paychangu_mode(),
+        }), 500
 
     body = request.get_json(silent=True) or {}
     order_id = body.get("order_id")
@@ -69,13 +89,14 @@ def initialize_payment():
     if not order_id or not mobile or amount is None:
         return jsonify({"error": "order_id, mobile, and amount are required"}), 400
 
-    charge_id = f"chaxy-{order_id}-{uuid.uuid4().hex[:8]}"
+    mode = _paychangu_mode()
+    charge_id = f"chaxy-{mode}-{order_id}-{uuid.uuid4().hex[:8]}"
     payload = {
         "mobile": mobile,
         "mobile_money_operator_ref_id": _operator_ref(provider, mobile),
         "amount": str(int(round(float(amount)))),
         "charge_id": charge_id,
-        "email": (body.get("email") or "").strip(),
+        "email": (body.get("email") or "info.chaxydripstore@gmail.com").strip(),
         "first_name": (body.get("first_name") or "").strip(),
         "last_name": (body.get("last_name") or "").strip(),
     }
@@ -88,15 +109,19 @@ def initialize_payment():
     )
     data = resp.json() if resp.content else {}
     if resp.status_code >= 400:
-        return jsonify({"error": "PayChangu charge initialization failed", "gateway": data}), 502
+        return jsonify({
+            "error": "PayChangu charge initialization failed",
+            "mode": mode,
+            "gateway": data,
+        }), 502
 
-    return jsonify({"charge_id": charge_id, "mobile": mobile, "gateway": data}), 200
+    return jsonify({"charge_id": charge_id, "mode": mode, "mobile": mobile, "gateway": data}), 200
 
 
 @pay_bp.get("/api/payments/status/<charge_id>")
 def payment_status(charge_id: str):
-    if not os.environ.get("PAYCHANGU_SECRET_KEY", "").strip():
-        return jsonify({"error": "PAYCHANGU_SECRET_KEY is not configured on server"}), 500
+    if not _secret_key():
+        return jsonify({"error": "PayChangu secret key is not configured"}), 500
 
     resp = requests.get(
         f"{PAYCHANGU_BASE}/mobile-money/payments/{charge_id}",
@@ -106,7 +131,7 @@ def payment_status(charge_id: str):
     data = resp.json() if resp.content else {}
     if resp.status_code >= 400:
         return jsonify({"error": "Verification failed", "gateway": data}), 502
-    return jsonify(data), 200
+    return jsonify({"mode": _paychangu_mode(), "gateway": data}), 200
 
 
 @pay_bp.post("/api/payments/webhook")
@@ -134,5 +159,10 @@ def paychangu_webhook():
     verify_data = verify_resp.json() if verify_resp.content else {}
     status = (((verify_data.get("data") or {}).get("status")) or "").lower()
 
-    # Connect this to your app.py order/stock update helper using charge_id (idempotently)
-    return jsonify({"status": "ok", "charge_id": charge_id, "verified_status": status}), 200
+    # Hook this into your app.py order/stock helper using charge_id (idempotent on PAID/SUCCESSFUL)
+    return jsonify({
+        "status": "ok",
+        "mode": _paychangu_mode(),
+        "charge_id": charge_id,
+        "verified_status": status,
+    }), 200
