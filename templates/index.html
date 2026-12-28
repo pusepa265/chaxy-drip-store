@@ -1503,5 +1503,38 @@ html, body {
     opacity: 1 !important;
   }
 </style>{% endraw %}
+{% raw %}<style id="chaxy-brand-colors-fix">
+  /* Match CHAXY DRIP STORE title to ASOS/editorial charcoal text */
+  header h1, header .brand-title, header .store-title, header .logo-text,
+  .site-header h1, .site-header .brand-title, .site-header .store-title,
+  [class*="brand"] h1, [class*="brand"] .title, [class*="store-name"],
+  #storeTitle, #brandTitle, .chaxy-title {
+    color: #1f2937 !important;
+    -webkit-text-fill-color: #1f2937 !important;
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    text-shadow: none !important;
+    filter: none !important;
+  }
+
+  /* Match Streetwear • Footwear • Essentials subtitle to muted editorial slate */
+  header p, header .tagline, header .subtitle, header .brand-sub,
+  .site-header p, .site-header .tagline, .site-header .subtitle,
+  [class*="tagline"], [class*="subtitle"], #storeSubtitle, .chaxy-subtitle {
+    color: #666666 !important;
+    -webkit-text-fill-color: #666666 !important;
+    background: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    font-weight: 500 !important;
+  }
+
+  /* Soften header badge glow so it doesn't halo behind the text */
+  header img[alt*="logo" i], header .logo img, .site-header img {
+    box-shadow: none !important;
+    filter: none !important;
+  }
+</style>{% endraw %}
 </body>
 </html>
