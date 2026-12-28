@@ -338,6 +338,22 @@ select.category-select:hover {
   box-shadow: 0 0 0 3px rgba(250, 204, 21, .42), 0 0 18px rgba(234, 179, 8, .4) !important;
 }
 </style>
+<style id="chaxy-no-button-rings">
+header #chaxyTrackBtn,
+header .tab-btn,
+header .cart-btn,
+header [id*="cartBtn"],
+header [class*="cart-btn"],
+header #chaxyTrackBtn:hover,
+header .tab-btn:hover,
+header .cart-btn:hover,
+header [id*="cartBtn"]:hover,
+header [class*="cart-btn"]:hover {
+  border: 1px solid rgba(148, 163, 184, .28) !important;
+  outline: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35) !important;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
