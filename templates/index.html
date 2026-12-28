@@ -1961,6 +1961,9 @@ html, body {
 
   var selected = COUNTRIES[0];
   var menuEl = null;
+  var observer = null;
+  var syncing = false;
+  var timerId = null;
 
   function flagImg(c) {
     return '<img src="https://flagcdn.com/w40/' + c.iso + '.png" alt="' + c.name + '">';
@@ -1983,9 +1986,10 @@ html, body {
     menuEl.addEventListener('click', function (e) {
       var item = e.target.closest('.chaxy-pay-cc-item');
       if (!item) return;
-      selected = COUNTRIES[Number(item.dataset.idx)] || COUNTRIES[0];
+      var idx = Number(item.dataset.idx);
+      selected = COUNTRIES[idx] || COUNTRIES[0];
       menuEl.querySelectorAll('.chaxy-pay-cc-item').forEach(function (n, i) {
-        n.classList.toggle('active', i === Number(item.dataset.idx));
+        n.classList.toggle('active', i === idx);
       });
       menuEl.classList.remove('open');
       mountCountryPicker();
@@ -2004,66 +2008,101 @@ html, body {
     var candidates = [
       document.getElementById('chaxyW'),
       document.getElementById('walletPhoneInput'),
-      document.querySelector('#paymentModalBox input[type="tel"]'),
-      document.querySelector('[id*="Pay"] input[type="tel"]'),
-      document.querySelector('[class*="pay"] input[type="tel"]')
+      document.querySelector('#paymentModalBox input[type="tel"]')
     ];
     for (var i = 0; i < candidates.length; i++) {
       if (candidates[i]) return candidates[i];
     }
-    var labels = document.querySelectorAll('label, div, span');
-    for (var j = 0; j < labels.length; j++) {
-      if (/mobile money number/i.test((labels[j].textContent || '').trim())) {
-        var parent = labels[j].parentElement;
-        var inp = parent && parent.querySelector('input');
-        if (inp) return inp;
-      }
-    }
     return null;
   }
 
+  function startObserver() {
+    if (!observer || !document.body) return;
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   function mountCountryPicker() {
+    if (syncing) return;
     var input = findPhoneInput();
     if (!input) return;
 
-    input.placeholder = selected.placeholder;
-    input.dataset.countryCode = selected.code;
+    syncing = true;
+    if (observer) observer.disconnect();
 
-    var row = input.parentElement;
-    if (!row || !row.classList.contains('chaxy-pay-phone-row')) {
-      row = document.createElement('div');
-      row.className = 'chaxy-pay-phone-row';
-      input.parentNode.insertBefore(row, input);
-      row.appendChild(input);
+    try {
+      if (input.placeholder !== selected.placeholder) {
+        input.placeholder = selected.placeholder;
+      }
+      if (input.dataset.countryCode !== selected.code) {
+        input.dataset.countryCode = selected.code;
+      }
+
+      var row = input.parentElement;
+      if (!row || !row.classList.contains('chaxy-pay-phone-row')) {
+        row = document.createElement('div');
+        row.className = 'chaxy-pay-phone-row';
+        input.parentNode.insertBefore(row, input);
+        row.appendChild(input);
+      }
+
+      var btn = row.querySelector('.chaxy-pay-cc-btn');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chaxy-pay-cc-btn';
+        row.insertBefore(btn, input);
+
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var menu = ensureMenu();
+          var rect = btn.getBoundingClientRect();
+          menu.style.left = Math.max(8, rect.left) + 'px';
+          menu.style.top = (rect.bottom + 6) + 'px';
+          menu.classList.toggle('open');
+        });
+      }
+
+      var desiredHtml = flagImg(selected) + '<span>' + selected.code + ' &#9662;</span>';
+      if (btn.dataset.renderedCode !== selected.code) {
+        btn.innerHTML = desiredHtml;
+        btn.dataset.renderedCode = selected.code;
+      }
+    } finally {
+      syncing = false;
+      startObserver();
     }
-
-    var btn = row.querySelector('.chaxy-pay-cc-btn');
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chaxy-pay-cc-btn';
-      row.insertBefore(btn, input);
-
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var menu = ensureMenu();
-        var rect = btn.getBoundingClientRect();
-        menu.style.left = Math.max(8, rect.left) + 'px';
-        menu.style.top = (rect.bottom + 6) + 'px';
-        menu.classList.toggle('open');
-      });
-    }
-
-    btn.innerHTML = flagImg(selected) + '<span>' + selected.code + ' &#9662;</span>';
   }
 
-  new MutationObserver(function () {
-    mountCountryPicker();
-  }).observe(document.body, { childList: true, subtree: true });
+  function scheduleMount() {
+    if (syncing || timerId !== null) return;
+    timerId = setTimeout(function () {
+      timerId = null;
+      mountCountryPicker();
+    }, 120);
+  }
 
-  document.addEventListener('DOMContentLoaded', mountCountryPicker);
-  setTimeout(mountCountryPicker, 400);
+  observer = new MutationObserver(function (mutations) {
+    if (syncing) return;
+    for (var i = 0; i < mutations.length; i++) {
+      var target = mutations[i].target;
+      if (target && target.closest && (target.closest('.chaxy-pay-phone-row') || target.closest('.chaxy-pay-cc-menu'))) {
+        continue;
+      }
+      scheduleMount();
+      break;
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      mountCountryPicker();
+      startObserver();
+    }, { once: true });
+  } else {
+    mountCountryPicker();
+    startObserver();
+  }
 })();
 </script>
 </body>
