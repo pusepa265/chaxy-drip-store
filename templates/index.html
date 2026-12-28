@@ -354,6 +354,24 @@ header [class*="cart-btn"]:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, .35) !important;
 }
 </style>
+<style id="chaxy-no-cat-ring">
+#categoryBar .cat-pill,
+#categoryToggleBtn,
+#categoryMenu .cat-pill,
+.category-bar .cat-pill,
+.chaxy-cat-match,
+#categoryBar .cat-pill:hover,
+#categoryToggleBtn:hover,
+#categoryMenu .cat-pill:hover,
+#categoryBar .cat-pill.active,
+#categoryToggleBtn[aria-expanded="true"],
+#categoryMenu .cat-pill.active,
+.chaxy-cat-match:hover {
+  border: 1px solid rgba(148, 163, 184, .28) !important;
+  outline: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35) !important;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
