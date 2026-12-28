@@ -474,6 +474,26 @@ table tbody td {
   opacity: 1 !important;
 }
 </style>
+<style id="chaxy-upload-btn-blue">
+#adminView button[type="submit"],
+[id*="adminView"] button[type="submit"],
+.admin-portal button[type="submit"],
+.admin-panel button[type="submit"] {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #3b82f6 !important;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, .35) !important;
+  opacity: 1 !important;
+}
+
+#adminView button[type="submit"]:hover,
+[id*="adminView"] button[type="submit"]:hover,
+.admin-portal button[type="submit"]:hover,
+.admin-panel button[type="submit"]:hover {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+  border-color: #60a5fa !important;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
