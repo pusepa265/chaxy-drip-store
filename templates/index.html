@@ -316,6 +316,28 @@ select.category-select:hover {
   box-shadow: 0 0 0 3px rgba(250, 204, 21, .42), 0 0 18px rgba(234, 179, 8, .4) !important;
 }
 </style>
+<style id="chaxy-cat-pill-gold">
+#categoryBar .cat-pill,
+#categoryToggleBtn,
+#categoryMenu .cat-pill,
+.category-bar .cat-pill {
+  background: linear-gradient(180deg, #161e2b 0%, #121822 100%) !important;
+  color: #f8fafc !important;
+  border: 2px solid #eab308 !important;
+  box-shadow: 0 0 0 2px rgba(216, 150, 56, .35), 0 0 14px rgba(234, 179, 8, .28) !important;
+}
+
+#categoryBar .cat-pill:hover,
+#categoryToggleBtn:hover,
+#categoryMenu .cat-pill:hover,
+#categoryBar .cat-pill.active,
+#categoryToggleBtn[aria-expanded="true"],
+#categoryMenu .cat-pill.active {
+  background: linear-gradient(180deg, #1e293b 0%, #151d29 100%) !important;
+  border-color: #facc15 !important;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, .42), 0 0 18px rgba(234, 179, 8, .4) !important;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
