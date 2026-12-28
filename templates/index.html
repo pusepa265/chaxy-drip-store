@@ -1536,5 +1536,19 @@ html, body {
     filter: none !important;
   }
 </style>{% endraw %}
+{% raw %}<style id="chaxy-logo-ring-fix">
+  header .logo, header .brand-logo, header .logo-ring, header .logo-wrap,
+  .site-header .logo, .site-header .brand-logo, .site-header .logo-ring, .site-header .logo-wrap,
+  header a[href="/"] > div, header a[href="/"] > span,
+  header img[alt*="logo" i], header .logo img, .site-header img {
+    border-color: #1f2937 !important;
+    outline-color: #1f2937 !important;
+    box-shadow: 0 0 0 2px #1f2937 !important;
+    filter: none !important;
+  }
+  header svg circle, header svg ellipse, .site-header svg circle, .site-header svg ellipse {
+    stroke: #1f2937 !important;
+  }
+</style>{% endraw %}
 </body>
 </html>
