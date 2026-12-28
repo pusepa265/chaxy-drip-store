@@ -172,6 +172,7 @@ def init_db():
                 total_price DOUBLE PRECISION NOT NULL CHECK(total_price >= 0),
                 payment_method TEXT DEFAULT '',
                 payment_status TEXT DEFAULT 'PENDING_PAYMENT',
+                charge_id TEXT,
                 purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -252,6 +253,10 @@ def init_db():
             samples,
         )
 
+    try:
+        cur.execute("ALTER TABLE purchases ADD COLUMN IF NOT EXISTS charge_id TEXT")
+    except Exception:
+        pass
     conn.commit()
     conn.close()
 
@@ -644,3 +649,38 @@ def admin_delete_all_products():
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
 
+
+def mark_purchase_paid_by_charge_id(charge_id: str, decrement_stock: bool = False) -> dict:
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT id, product_id, quantity, payment_status FROM purchases WHERE charge_id = ?",
+            (charge_id,),
+        ).fetchone()
+        if not row:
+            return {"updated": False, "reason": "purchase_not_found"}
+
+        purchase_id = row["id"] if hasattr(row, "keys") else row[0]
+        product_id = row["product_id"] if hasattr(row, "keys") else row[1]
+        qty = row["quantity"] if hasattr(row, "keys") else row[2]
+        status = (row["payment_status"] if hasattr(row, "keys") else row[3]) or ""
+
+        if status.upper() == "PAID":
+            return {"updated": False, "reason": "already_paid", "purchase_id": purchase_id}
+
+        conn.execute(
+            "UPDATE purchases SET payment_status = 'PAID' WHERE id = ?",
+            (purchase_id,),
+        )
+        if decrement_stock:
+            conn.execute(
+                "UPDATE products SET stock = CASE WHEN stock >= ? THEN stock - ? ELSE 0 END, sold_count = COALESCE(sold_count, 0) + ? WHERE id = ?",
+                (qty, qty, qty, product_id),
+            )
+        conn.commit()
+        return {"updated": True, "purchase_id": purchase_id}
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
