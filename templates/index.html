@@ -1759,40 +1759,36 @@ html, body {
 </style>{% endraw %}
 <script id="chaxy-admin-store-btn-js">
 (function () {
-  var TRACK_SELECTOR = '#chaxyTrackBtn, header button[id*="track" i], header a[id*="track" i]';
   var originalHtml = null;
   var boundStoreHandler = false;
 
   function findTrackBtn() {
-    var el = document.querySelector(TRACK_SELECTOR);
-    if (el) return el;
-    var btns = document.querySelectorAll('header button, header a');
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].textContent || '').replace(/\s+/g, ' ').trim();
-      if (/track order/i.test(t) || /customer's store/i.test(t)) return btns[i];
-    }
-    return null;
+    return (
+      document.getElementById('chaxyTrackBtn') ||
+      document.querySelector('header button[id*="track" i], header a[id*="track" i]')
+    );
   }
 
-  function isAdminVisible() {
-    var candidates = document.querySelectorAll(
-      '#adminView, #adminPortal, #adminDashboard, [id*="adminView"], [id*="adminPortal"], .admin-portal, .admin-panel'
-    );
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      var style = window.getComputedStyle(el);
-      var hidden = el.hidden || style.display === 'none' || style.visibility === 'hidden';
-      if (!hidden && el.offsetParent !== null) return true;
+  function isElementShown(el) {
+    if (!el) return false;
+    if (el.classList && el.classList.contains('hidden')) return false;
+    if (el.hidden) return false;
+    var s = window.getComputedStyle(el);
+    return s.display !== 'none' && s.visibility !== 'hidden';
+  }
+
+  function isAdminActive() {
+    var body = document.body;
+    if (body && (body.dataset.isAdmin === '1' || body.dataset.initialView === 'admin')) {
+      return true;
     }
-    var headings = document.querySelectorAll('h1, h2, h3');
-    for (var j = 0; j < headings.length; j++) {
-      var hEl = headings[j];
-      if (/admin inventory/i.test(hEl.textContent || '')) {
-        var hs = window.getComputedStyle(hEl);
-        if (hs.display !== 'none' && hs.visibility !== 'hidden' && hEl.offsetParent !== null) {
-          return true;
-        }
-      }
+    var adminView = document.getElementById('adminView');
+    var adminDash = document.getElementById('adminDashboard');
+    if (isElementShown(adminView) || isElementShown(adminDash)) {
+      return true;
+    }
+    if (/\/admin(\b|\/|$)/i.test(window.location.pathname) || /admin/i.test(window.location.hash)) {
+      return true;
     }
     return false;
   }
@@ -1802,18 +1798,28 @@ html, body {
     e.stopPropagation();
     e.stopImmediatePropagation();
 
-    // Try common tab/view switchers first, then fallback to clean reload without admin hash
-    var storeTab = document.querySelector(
-      '[data-view="store"], [data-tab="store"], #storeTabBtn, #customerStoreBtn, button[onclick*="Store"]'
-    );
-    if (storeTab && storeTab !== e.currentTarget) {
-      storeTab.click();
-      return;
+    var logoutBtn = document.getElementById('adminLogoutBtn');
+    var adminView = document.getElementById('adminView');
+    var adminDash = document.getElementById('adminDashboard');
+
+    // Switch back to customer view if handled client-side, else navigate to /
+    if (document.body) {
+      document.body.dataset.initialView = 'customer';
     }
-    if (window.location.hash && /admin/i.test(window.location.hash)) {
-      window.location.hash = '';
+    if (adminView) adminView.classList.add('hidden');
+    if (adminDash) adminDash.classList.add('hidden');
+
+    var storeSection = document.getElementById('customerView') || document.querySelector('main#storeView, #storefront, .storefront');
+    if (storeSection) {
+      storeSection.classList.remove('hidden');
+      storeSection.style.display = '';
     }
-    window.location.href = window.location.pathname || '/';
+
+    if (window.location.pathname !== '/' || window.location.hash) {
+      window.location.href = '/';
+    } else if (logoutBtn && !adminDash) {
+      window.location.reload();
+    }
   }
 
   function syncHeaderButton() {
@@ -1824,10 +1830,10 @@ html, body {
       originalHtml = btn.innerHTML;
     }
 
-    if (isAdminVisible()) {
+    if (isAdminActive()) {
       btn.dataset.chaxyAdminMode = '1';
       btn.setAttribute('aria-label', "Customer's Store");
-      btn.innerHTML = '🛍️ Customer's Store';
+      btn.innerHTML = "<span>🛍️ Customer's Store</span>";
       if (!boundStoreHandler) {
         btn.addEventListener('click', goToCustomerStore, true);
         boundStoreHandler = true;
@@ -1835,9 +1841,7 @@ html, body {
     } else if (btn.dataset.chaxyAdminMode === '1') {
       btn.dataset.chaxyAdminMode = '0';
       btn.removeAttribute('aria-label');
-      if (originalHtml !== null) {
-        btn.innerHTML = originalHtml;
-      }
+      if (originalHtml !== null) btn.innerHTML = originalHtml;
       if (boundStoreHandler) {
         btn.removeEventListener('click', goToCustomerStore, true);
         boundStoreHandler = false;
@@ -1851,15 +1855,14 @@ html, body {
     syncHeaderButton();
   }
 
-  var observer = new MutationObserver(syncHeaderButton);
-  observer.observe(document.documentElement, {
+  new MutationObserver(syncHeaderButton).observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['class', 'style', 'hidden']
+    attributeFilter: ['class', 'style', 'hidden', 'data-is-admin', 'data-initial-view']
   });
 
-  setInterval(syncHeaderButton, 600);
+  setInterval(syncHeaderButton, 400);
 })();
 </script>
 </body>
