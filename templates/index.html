@@ -2105,5 +2105,73 @@ html, body {
   }
 })();
 </script>
+<script id="chaxy-provider-phone-js">
+(function () {
+  var AIRTEL_PLACEHOLDER = 'e.g. 990 150 652';
+  var TNM_PLACEHOLDER = 'e.g. 881 234 567';
+  var lastProvider = null;
+
+  function findPhoneInput() {
+    return (
+      document.getElementById('chaxyW') ||
+      document.getElementById('walletPhoneInput') ||
+      document.querySelector('#paymentModalBox input[type="tel"]')
+    );
+  }
+
+  function detectProvider(target) {
+    var box = document.getElementById('paymentModalBox') || document.body;
+    var text = '';
+    if (target) {
+      var btn = target.closest('button, [role="button"], label');
+      text = (btn ? btn.textContent : target.textContent) || '';
+    }
+    if (!/tnm|mpamba|airtel/i.test(text)) {
+      var continueBtn = Array.prototype.find.call(
+        box.querySelectorAll('button'),
+        function (b) { return /continue with/i.test(b.textContent || ''); }
+      );
+      text = (continueBtn && continueBtn.textContent) || '';
+    }
+    if (/tnm|mpamba/i.test(text)) return 'tnm';
+    if (/airtel/i.test(text)) return 'airtel';
+    return null;
+  }
+
+  function applyProviderState(provider) {
+    var input = findPhoneInput();
+    if (!input || !provider) return;
+
+    var digits = (input.value || '').replace(/\D/g, '');
+
+    if (provider === 'tnm') {
+      input.placeholder = TNM_PLACEHOLDER;
+      if (lastProvider !== 'tnm' && (/^99/.test(digits) || /^26599/.test(digits))) {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      lastProvider = 'tnm';
+    } else if (provider === 'airtel') {
+      input.placeholder = AIRTEL_PLACEHOLDER;
+      if (lastProvider !== 'airtel' && (/^88/.test(digits) || /^26588/.test(digits))) {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      lastProvider = 'airtel';
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var provider = detectProvider(e.target);
+    if (provider) {
+      setTimeout(function () { applyProviderState(provider); }, 0);
+    }
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () { applyProviderState(detectProvider(null) || 'airtel'); }, 250);
+  });
+})();
+</script>
 </body>
 </html>
