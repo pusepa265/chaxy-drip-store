@@ -1761,6 +1761,8 @@ html, body {
 (function () {
   var originalHtml = null;
   var boundStoreHandler = false;
+  var currentMode = null;
+  var scheduled = false;
 
   function findTrackBtn() {
     return (
@@ -1778,51 +1780,25 @@ html, body {
   }
 
   function isAdminActive() {
+    if (/\/admin(\b|\/|$)/i.test(window.location.pathname) || /admin/i.test(window.location.hash)) {
+      return true;
+    }
     var body = document.body;
     if (body && (body.dataset.isAdmin === '1' || body.dataset.initialView === 'admin')) {
       return true;
     }
-    var adminView = document.getElementById('adminView');
-    var adminDash = document.getElementById('adminDashboard');
-    if (isElementShown(adminView) || isElementShown(adminDash)) {
-      return true;
-    }
-    if (/\/admin(\b|\/|$)/i.test(window.location.pathname) || /admin/i.test(window.location.hash)) {
-      return true;
-    }
-    return false;
+    return isElementShown(document.getElementById('adminDashboard'));
   }
 
   function goToCustomerStore(e) {
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
-
-    var logoutBtn = document.getElementById('adminLogoutBtn');
-    var adminView = document.getElementById('adminView');
-    var adminDash = document.getElementById('adminDashboard');
-
-    // Switch back to customer view if handled client-side, else navigate to /
-    if (document.body) {
-      document.body.dataset.initialView = 'customer';
-    }
-    if (adminView) adminView.classList.add('hidden');
-    if (adminDash) adminDash.classList.add('hidden');
-
-    var storeSection = document.getElementById('customerView') || document.querySelector('main#storeView, #storefront, .storefront');
-    if (storeSection) {
-      storeSection.classList.remove('hidden');
-      storeSection.style.display = '';
-    }
-
-    if (window.location.pathname !== '/' || window.location.hash) {
-      window.location.href = '/';
-    } else if (logoutBtn && !adminDash) {
-      window.location.reload();
-    }
+    window.location.assign('/');
   }
 
   function syncHeaderButton() {
+    scheduled = false;
     var btn = findTrackBtn();
     if (!btn) return;
 
@@ -1830,16 +1806,18 @@ html, body {
       originalHtml = btn.innerHTML;
     }
 
-    if (isAdminActive()) {
-      btn.dataset.chaxyAdminMode = '1';
+    var targetMode = isAdminActive() ? 'admin' : 'store';
+    if (targetMode === currentMode) return;
+    currentMode = targetMode;
+
+    if (targetMode === 'admin') {
       btn.setAttribute('aria-label', "Customer's Store");
-      btn.innerHTML = "<span>🛍️ Customer's Store</span>";
+      btn.innerHTML = "<span>Customer's Store</span>";
       if (!boundStoreHandler) {
         btn.addEventListener('click', goToCustomerStore, true);
         boundStoreHandler = true;
       }
-    } else if (btn.dataset.chaxyAdminMode === '1') {
-      btn.dataset.chaxyAdminMode = '0';
+    } else {
       btn.removeAttribute('aria-label');
       if (originalHtml !== null) btn.innerHTML = originalHtml;
       if (boundStoreHandler) {
@@ -1849,20 +1827,28 @@ html, body {
     }
   }
 
+  function scheduleSync() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(syncHeaderButton);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncHeaderButton);
+    document.addEventListener('DOMContentLoaded', syncHeaderButton, { once: true });
   } else {
     syncHeaderButton();
   }
 
-  new MutationObserver(syncHeaderButton).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['class', 'style', 'hidden', 'data-is-admin', 'data-initial-view']
-  });
+  window.addEventListener('hashchange', scheduleSync);
+  window.addEventListener('popstate', scheduleSync);
 
-  setInterval(syncHeaderButton, 400);
+  var adminTarget = document.getElementById('adminView') || document.body;
+  if (adminTarget) {
+    new MutationObserver(scheduleSync).observe(adminTarget, {
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'data-is-admin', 'data-initial-view']
+    });
+  }
 })();
 </script>
 </body>
