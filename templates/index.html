@@ -1757,5 +1757,110 @@ html, body {
     background: #1f2937 !important;
   }
 </style>{% endraw %}
+<script id="chaxy-admin-store-btn-js">
+(function () {
+  var TRACK_SELECTOR = '#chaxyTrackBtn, header button[id*="track" i], header a[id*="track" i]';
+  var originalHtml = null;
+  var boundStoreHandler = false;
+
+  function findTrackBtn() {
+    var el = document.querySelector(TRACK_SELECTOR);
+    if (el) return el;
+    var btns = document.querySelectorAll('header button, header a');
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (/track order/i.test(t) || /customer's store/i.test(t)) return btns[i];
+    }
+    return null;
+  }
+
+  function isAdminVisible() {
+    var candidates = document.querySelectorAll(
+      '#adminView, #adminPortal, #adminDashboard, [id*="adminView"], [id*="adminPortal"], .admin-portal, .admin-panel'
+    );
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      var style = window.getComputedStyle(el);
+      var hidden = el.hidden || style.display === 'none' || style.visibility === 'hidden';
+      if (!hidden && el.offsetParent !== null) return true;
+    }
+    var headings = document.querySelectorAll('h1, h2, h3');
+    for (var j = 0; j < headings.length; j++) {
+      var hEl = headings[j];
+      if (/admin inventory/i.test(hEl.textContent || '')) {
+        var hs = window.getComputedStyle(hEl);
+        if (hs.display !== 'none' && hs.visibility !== 'hidden' && hEl.offsetParent !== null) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function goToCustomerStore(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    // Try common tab/view switchers first, then fallback to clean reload without admin hash
+    var storeTab = document.querySelector(
+      '[data-view="store"], [data-tab="store"], #storeTabBtn, #customerStoreBtn, button[onclick*="Store"]'
+    );
+    if (storeTab && storeTab !== e.currentTarget) {
+      storeTab.click();
+      return;
+    }
+    if (window.location.hash && /admin/i.test(window.location.hash)) {
+      window.location.hash = '';
+    }
+    window.location.href = window.location.pathname || '/';
+  }
+
+  function syncHeaderButton() {
+    var btn = findTrackBtn();
+    if (!btn) return;
+
+    if (originalHtml === null && !/customer's store/i.test(btn.textContent || '')) {
+      originalHtml = btn.innerHTML;
+    }
+
+    if (isAdminVisible()) {
+      btn.dataset.chaxyAdminMode = '1';
+      btn.setAttribute('aria-label', "Customer's Store");
+      btn.innerHTML = '🛍️ Customer's Store';
+      if (!boundStoreHandler) {
+        btn.addEventListener('click', goToCustomerStore, true);
+        boundStoreHandler = true;
+      }
+    } else if (btn.dataset.chaxyAdminMode === '1') {
+      btn.dataset.chaxyAdminMode = '0';
+      btn.removeAttribute('aria-label');
+      if (originalHtml !== null) {
+        btn.innerHTML = originalHtml;
+      }
+      if (boundStoreHandler) {
+        btn.removeEventListener('click', goToCustomerStore, true);
+        boundStoreHandler = false;
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncHeaderButton);
+  } else {
+    syncHeaderButton();
+  }
+
+  var observer = new MutationObserver(syncHeaderButton);
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'style', 'hidden']
+  });
+
+  setInterval(syncHeaderButton, 600);
+})();
+</script>
 </body>
 </html>
