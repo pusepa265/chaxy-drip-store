@@ -372,6 +372,21 @@ header [class*="cart-btn"]:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, .35) !important;
 }
 </style>
+<style id="chaxy-no-cart-gold-edge">
+.cart-drawer,
+.drawer,
+#cartDrawer,
+#cartModal,
+.cart-panel,
+.cart-sidebar,
+[id*="cartDrawer"],
+[class*="cart-drawer"],
+#chaxyTrackModal .modal-card,
+#chaxyPayPopup .modal-card {
+  border-left: 1px solid rgba(148, 163, 184, .22) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .65) !important;
+}
+</style>
 </head>
 <body data-currency="{{ currency }}" data-is-admin="{{ '1' if is_admin else '0' }}" data-initial-view="{{ portal_view|default('customer') }}">
   <header class="topbar">
