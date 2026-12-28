@@ -1871,5 +1871,200 @@ html, body {
   }
 })();
 </script>
+<style id="chaxy-pay-cc-style">
+.chaxy-pay-phone-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  margin-top: 6px;
+}
+.chaxy-pay-cc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #162032;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: .92rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.chaxy-pay-cc-btn img,
+.chaxy-pay-cc-item img {
+  width: 22px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+}
+.chaxy-pay-cc-menu {
+  display: none;
+  position: fixed;
+  width: 230px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .65);
+  z-index: 200010;
+  padding: 4px;
+}
+.chaxy-pay-cc-menu.open {
+  display: block;
+}
+.chaxy-pay-cc-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #f8fafc;
+  font-size: .88rem;
+  text-align: left;
+  cursor: pointer;
+}
+.chaxy-pay-cc-item:hover,
+.chaxy-pay-cc-item.active {
+  background: #1e293b;
+}
+.chaxy-pay-phone-row input[type="tel"],
+.chaxy-pay-phone-row input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  margin: 0 !important;
+}
+</style>
+<script id="chaxy-pay-cc-js">
+(function () {
+  var COUNTRIES = [
+    { code: '+265', iso: 'mw', name: 'Malawi', placeholder: '990 583 212' },
+    { code: '+260', iso: 'zm', name: 'Zambia', placeholder: '97 123 4567' },
+    { code: '+255', iso: 'tz', name: 'Tanzania', placeholder: '712 345 678' },
+    { code: '+263', iso: 'zw', name: 'Zimbabwe', placeholder: '77 123 4567' },
+    { code: '+258', iso: 'mz', name: 'Mozambique', placeholder: '84 123 4567' },
+    { code: '+27',  iso: 'za', name: 'South Africa', placeholder: '82 123 4567' },
+    { code: '+254', iso: 'ke', name: 'Kenya', placeholder: '712 345 678' },
+    { code: '+44',  iso: 'gb', name: 'United Kingdom', placeholder: '7700 900077' },
+    { code: '+1',   iso: 'us', name: 'United States', placeholder: '555 234 5678' }
+  ];
+
+  var selected = COUNTRIES[0];
+  var menuEl = null;
+
+  function flagImg(c) {
+    return '<img src="https://flagcdn.com/w40/' + c.iso + '.png" alt="' + c.name + '">';
+  }
+
+  function ensureMenu() {
+    if (menuEl) return menuEl;
+    menuEl = document.createElement('div');
+    menuEl.className = 'chaxy-pay-cc-menu';
+    menuEl.innerHTML = COUNTRIES.map(function (c, idx) {
+      return (
+        '<button type="button" class="chaxy-pay-cc-item' + (idx === 0 ? ' active' : '') + '" data-idx="' + idx + '">' +
+          flagImg(c) +
+          '<span><strong>' + c.code + '</strong> ' + c.name + '</span>' +
+        '</button>'
+      );
+    }).join('');
+    document.body.appendChild(menuEl);
+
+    menuEl.addEventListener('click', function (e) {
+      var item = e.target.closest('.chaxy-pay-cc-item');
+      if (!item) return;
+      selected = COUNTRIES[Number(item.dataset.idx)] || COUNTRIES[0];
+      menuEl.querySelectorAll('.chaxy-pay-cc-item').forEach(function (n, i) {
+        n.classList.toggle('active', i === Number(item.dataset.idx));
+      });
+      menuEl.classList.remove('open');
+      mountCountryPicker();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!menuEl.classList.contains('open')) return;
+      if (e.target.closest('.chaxy-pay-cc-menu') || e.target.closest('.chaxy-pay-cc-btn')) return;
+      menuEl.classList.remove('open');
+    });
+
+    return menuEl;
+  }
+
+  function findPhoneInput() {
+    var candidates = [
+      document.getElementById('chaxyW'),
+      document.getElementById('walletPhoneInput'),
+      document.querySelector('#paymentModalBox input[type="tel"]'),
+      document.querySelector('[id*="Pay"] input[type="tel"]'),
+      document.querySelector('[class*="pay"] input[type="tel"]')
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      if (candidates[i]) return candidates[i];
+    }
+    var labels = document.querySelectorAll('label, div, span');
+    for (var j = 0; j < labels.length; j++) {
+      if (/mobile money number/i.test((labels[j].textContent || '').trim())) {
+        var parent = labels[j].parentElement;
+        var inp = parent && parent.querySelector('input');
+        if (inp) return inp;
+      }
+    }
+    return null;
+  }
+
+  function mountCountryPicker() {
+    var input = findPhoneInput();
+    if (!input) return;
+
+    input.placeholder = selected.placeholder;
+    input.dataset.countryCode = selected.code;
+
+    var row = input.parentElement;
+    if (!row || !row.classList.contains('chaxy-pay-phone-row')) {
+      row = document.createElement('div');
+      row.className = 'chaxy-pay-phone-row';
+      input.parentNode.insertBefore(row, input);
+      row.appendChild(input);
+    }
+
+    var btn = row.querySelector('.chaxy-pay-cc-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chaxy-pay-cc-btn';
+      row.insertBefore(btn, input);
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var menu = ensureMenu();
+        var rect = btn.getBoundingClientRect();
+        menu.style.left = Math.max(8, rect.left) + 'px';
+        menu.style.top = (rect.bottom + 6) + 'px';
+        menu.classList.toggle('open');
+      });
+    }
+
+    btn.innerHTML = flagImg(selected) + '<span>' + selected.code + ' &#9662;</span>';
+  }
+
+  new MutationObserver(function () {
+    mountCountryPicker();
+  }).observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('DOMContentLoaded', mountCountryPicker);
+  setTimeout(mountCountryPicker, 400);
+})();
+</script>
 </body>
 </html>
