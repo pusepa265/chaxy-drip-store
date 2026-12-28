@@ -1550,5 +1550,21 @@ html, body {
     stroke: #1f2937 !important;
   }
 </style>{% endraw %}
+{% raw %}<style id="chaxy-logo-clip-fix">
+  header img[alt*="logo" i],
+  header .logo img,
+  .site-header img,
+  img[src*="chaxy-logo"] {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 9999px !important;
+    object-fit: cover !important;
+    transform: scale(1.18) !important;
+    clip-path: circle(42% at 50% 50%) !important;
+    border: 2px solid #1f2937 !important;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1f2937 !important;
+    background: #1f2937 !important;
+  }
+</style>{% endraw %}
 </body>
 </html>
