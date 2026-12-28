@@ -1948,7 +1948,7 @@ html, body {
 <script id="chaxy-pay-cc-js">
 (function () {
   var COUNTRIES = [
-    { code: '+265', iso: 'mw', name: 'Malawi', placeholder: '990 583 212' },
+    { code: '+265', iso: 'mw', name: 'Malawi', placeholder: 'eg: 880 100 100' },
     { code: '+260', iso: 'zm', name: 'Zambia', placeholder: '97 123 4567' },
     { code: '+255', iso: 'tz', name: 'Tanzania', placeholder: '712 345 678' },
     { code: '+263', iso: 'zw', name: 'Zimbabwe', placeholder: '77 123 4567' },
@@ -2030,7 +2030,7 @@ html, body {
     if (observer) observer.disconnect();
 
     try {
-      if (input.placeholder !== selected.placeholder) {
+      if (selected.code !== '+265' && input.placeholder !== selected.placeholder) {
         input.placeholder = selected.placeholder;
       }
       if (input.dataset.countryCode !== selected.code) {
@@ -2107,8 +2107,8 @@ html, body {
 </script>
 <script id="chaxy-provider-phone-js">
 (function () {
-  var AIRTEL_PLACEHOLDER = 'e.g. 990 150 652';
-  var TNM_PLACEHOLDER = 'e.g. 881 234 567';
+  var AIRTEL_PLACEHOLDER = 'eg: 990 150 652';
+  var TNM_PLACEHOLDER = 'eg: 880 100 100';
   var lastProvider = null;
 
   function findPhoneInput() {
@@ -2146,6 +2146,7 @@ html, body {
 
     if (provider === 'tnm') {
       input.placeholder = TNM_PLACEHOLDER;
+      input.setAttribute('placeholder', TNM_PLACEHOLDER);
       if (lastProvider !== 'tnm' && (/^99/.test(digits) || /^26599/.test(digits))) {
         input.value = '';
         input.dispatchEvent(new Event('input', { bubbles: true }));
