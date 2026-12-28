@@ -1272,5 +1272,52 @@ html, body {
 })();
 </script>
 {% raw %}<style id="chaxy-responsive-fix">#productGrid,.product-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important;align-items:stretch!important;}@media(max-width:1024px){#productGrid,.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}}@media(max-width:600px){#productGrid,.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}}#productGrid .product-card,#productGrid .card,#productGrid>div{min-width:0!important;height:auto!important;display:flex!important;flex-direction:column!important;padding:10px!important;}#productGrid img{width:100%!important;aspect-ratio:1/1!important;min-height:0!important;max-height:220px!important;object-fit:cover!important;}#productGrid .product-sizes,#productGrid .sizes,#productGrid .variants,[class*="size"],[class*="variant"]{display:none!important;}#productGrid .price,#productGrid .product-price,[class*="price"]{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(.85rem,2.4vw,1.15rem)!important;}</style>{% endraw %}
+{% raw %}<script id="chaxy-track-exit-fix">
+(function(){
+  function unlockPage(scrollTopFlag){
+    var targets = [document.documentElement, document.body];
+    targets.forEach(function(el){
+      if(!el) return;
+      el.classList.remove("modal-open","no-scroll","overflow-hidden","locked","drawer-open","is-open");
+      el.style.removeProperty("overflow");
+      el.style.removeProperty("overflow-y");
+      el.style.removeProperty("overflow-x");
+      el.style.removeProperty("position");
+      el.style.removeProperty("top");
+      el.style.removeProperty("width");
+      el.style.removeProperty("height");
+    });
+    var modal = document.getElementById("chaxyTrackModal");
+    if(modal){
+      modal.classList.remove("open","is-open","active","show");
+      modal.removeAttribute("data-open");
+      modal.setAttribute("aria-hidden","true");
+      modal.style.setProperty("display","none","important");
+      modal.style.setProperty("pointer-events","none","important");
+    }
+    document.querySelectorAll(".modal-backdrop,.drawer-backdrop,.overlay.active,.backdrop.show").forEach(function(b){
+      b.style.setProperty("display","none","important");
+      b.style.setProperty("pointer-events","none","important");
+    });
+    if(scrollTopFlag){
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t) return;
+    if(t.closest("#chaxyTrackClose,[data-close-track],[data-dismiss='modal']")){
+      setTimeout(function(){ unlockPage(true); }, 0);
+      setTimeout(function(){ unlockPage(true); }, 120);
+    }
+  }, true);
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") setTimeout(function(){ unlockPage(true); }, 0);
+  }, true);
+  window.chaxyUnlockPage = unlockPage;
+})();
+</script>{% endraw %}
 </body>
 </html>
