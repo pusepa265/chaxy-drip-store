@@ -283,8 +283,8 @@ header [class*="cart-btn"]:hover {
   }
 }
 </style>
-<style id="chaxy-theme-buttons">
-/* Match Categories and Cart buttons to dark charcoal + gold ring palette */
+<style id="chaxy-only-cart-cat-buttons">
+/* Match Cart and Categories: ALL buttons to Track Order's dark + gold-ring look */
 header .cart-btn,
 header [id*="cartBtn"],
 header [class*="cart-btn"],
@@ -294,13 +294,11 @@ header [class*="cart-btn"],
 [class*="category-btn"],
 [class*="categories-btn"],
 button[data-category],
-select.category-select,
-.filter-bar button,
-.controls button {
+select.category-select {
   background: linear-gradient(180deg, #161e2b 0%, #121822 100%) !important;
   color: #f8fafc !important;
   border: 2px solid #eab308 !important;
-  box-shadow: 0 0 0 2px rgba(216, 150, 56, .28), 0 6px 16px rgba(0, 0, 0, .45) !important;
+  box-shadow: 0 0 0 2px rgba(216, 150, 56, .35), 0 0 14px rgba(234, 179, 8, .28) !important;
 }
 
 header .cart-btn:hover,
@@ -312,25 +310,10 @@ header [class*="cart-btn"]:hover,
 [class*="category-btn"]:hover,
 [class*="categories-btn"]:hover,
 button[data-category]:hover,
-.filter-bar button:hover,
-.controls button:hover {
+select.category-select:hover {
   background: linear-gradient(180deg, #1e293b 0%, #151d29 100%) !important;
   border-color: #facc15 !important;
-  box-shadow: 0 0 0 3px rgba(250, 204, 21, .38), 0 8px 20px rgba(216, 150, 56, .25) !important;
-}
-
-/* Keep dark header & gold logo ring/title consistent if light fallback ever triggers */
-header,
-.site-header,
-.topbar {
-  background: #0b0e13 !important;
-}
-.brand .logo-img,
-.brand img,
-header .logo-img,
-header img[src*="chaxy-logo"] {
-  border: 3px solid #eab308 !important;
-  box-shadow: 0 0 0 2px rgba(234, 179, 8, .28), 0 0 18px rgba(216, 150, 56, .48) !important;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, .42), 0 0 18px rgba(234, 179, 8, .4) !important;
 }
 </style>
 </head>
