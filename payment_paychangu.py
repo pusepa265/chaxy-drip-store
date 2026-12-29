@@ -115,6 +115,7 @@ def initialize_payment():
             "gateway": data,
         }), 502
 
+    attach_charge_id_to_purchase(order_id, charge_id)
     return jsonify({"charge_id": charge_id, "mode": mode, "mobile": mobile, "gateway": data}), 200
 
 
@@ -141,7 +142,13 @@ def paychangu_webhook():
     sig = request.headers.get("Signature") or request.headers.get("X-Paychangu-Signature") or ""
 
     if not _valid_webhook_signature(raw_body, parsed, sig):
-        return jsonify({"error": "Invalid signature"}), 401
+        
+    db_result = {"updated": False, "reason": "not_paid"}
+    if charge_id and status in ("paid", "successful", "success"):
+        from app import mark_purchase_paid_by_charge_id
+        db_result = mark_purchase_paid_by_charge_id(charge_id, decrement_stock=False)
+
+    return jsonify({"error": "Invalid signature"}), 401
 
     charge_id = (
         parsed.get("charge_id")
@@ -149,7 +156,7 @@ def paychangu_webhook():
         or parsed.get("tx_ref")
     )
     if not charge_id:
-        return jsonify({"status": "ignored"}), 200
+        return jsonify({"status": "ignored", "order_update": db_result}), 200
 
     verify_resp = requests.get(
         f"{PAYCHANGU_BASE}/mobile-money/payments/{charge_id}",
@@ -166,3 +173,25 @@ def paychangu_webhook():
         "charge_id": charge_id,
         "verified_status": status,
     }), 200
+
+
+def attach_charge_id_to_purchase(order_id, charge_id: str) -> None:
+    if not order_id or not charge_id:
+        return
+    try:
+        from app import get_db
+        conn = get_db()
+        try:
+            for part in str(order_id).split(","):
+                part = part.strip()
+                if not part:
+                    continue
+                conn.execute(
+                    "UPDATE purchases SET charge_id = ? WHERE id = ? AND (charge_id IS NULL OR charge_id = '')",
+                    (charge_id, int(part)),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        pass
